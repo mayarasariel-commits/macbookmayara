@@ -276,7 +276,7 @@ function vPagar() {
    <td>${chipSt(x)}${x.aprovPor ? `<div class="muted" style="font-size:.78rem">por <span data-name="${esc(x.aprovPor)}">…</span></div>` : ""}</td>
    <td class="acoes">${x.aprov !== "aprovado" ? `<button class="ap pri" data-ap="${x.id}">Aprovar</button> ` : ""}${x.aprov === "pendente" ? `<button class="ap" data-rp="${x.id}">Reprovar</button> ` : ""}<button class="${canWrite ? "pri" : ""} w" data-pg="${x.id}" ${x.aprov !== "aprovado" ? "disabled title='Aprove antes de pagar'" : ""}>Marcar pago</button></td></tr>`;
   return `<div class="panel"><div class="ph"><div><h2>Contas a pagar · ${mesNome(m)}</h2><p>${canWrite ? "A diretoria aprova, você paga e marca como pago. Depois a conciliação confere com o extrato." : "Confira cada conta e clique em Aprovar ou Reprovar. O financeiro só paga o que estiver aprovado."}</p></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="w" id="genFix">Gerar contas fixas do mês</button><button class="pri w" data-novo="S">Nova conta ou repasse</button></div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="w" id="genFix">Gerar contas fixas do mês</button><button class="w" id="genRep">Gerar repasses dos terapeutas</button><button class="pri w" data-novo="S">Nova conta ou repasse</button></div></div>
    <div class="tblwrap"><table><thead><tr><th>Venc.</th><th>Conta</th><th class="r">Valor</th><th>Aprovação</th><th></th></tr></thead><tbody>${prev.map(row).join("") || '<tr><td colspan="5" class="empty">Nenhuma conta prevista neste mês.</td></tr>'}</tbody>
    <tfoot><tr><td colspan="2">${prev.length} contas previstas</td><td class="r num">${R$(tot)}</td><td colspan="2"></td></tr></tfoot></table></div></div>
   <div class="panel"><div class="ph"><div><h2>Pagas no mês</h2><p>${pagas.length} pagamentos · ${R$(sum(pagas))}</p></div></div>
@@ -397,7 +397,7 @@ function afterRender() {
   on("#okAll", "click", async e => { e.target.disabled = true; const rs = filtrados().filter(x => x.revisar); for (const x of rs) await W(x.id, { revisar: false }); toast(rs.length + " categorias confirmadas"); });
   on("#impTxtGo", "click", lerTexto);
   on("#impCancel", "click", () => { UI.imp = null; render(); }); on("#impApply", "click", aplicarImp);
-  on("#genFix", "click", gerarFixas); on("#xMes", "click", () => exportMes(UI.mes)); on("#xAll", "click", exportTudo);
+  on("#genFix", "click", gerarFixas); on("#genRep", "click", gerarRepasses); on("#xMes", "click", () => exportMes(UI.mes)); on("#xAll", "click", exportTudo);
   on("#fechar", "click", fecharMes); on("#cIniSave", "click", async () => { const v = $("#cIni").value; const r = await WM(UI.mes, { saldoInicial: v === "" ? null : +v }); if (r) toast("Saldo inicial salvo"); });
   on("#cadSave", "click", salvarCad);
   if (UI.tab === "acessos") afterAcessos();
@@ -498,6 +498,24 @@ async function gerarFixas() {
       conta: contaAtiva(), status: "previsto", conc: false, origem: "recorrente", revisar: false, aprov: "pendente", obs: (f.obs || "") + (+f.valor ? "" : (f.obs ? " · " : "") + "Valor a definir"), criadoEm: new Date().toISOString() }, true)) n++;
   }
   toast(n ? `${n} contas fixas criadas para ${mesNome(m)}` : "As contas fixas deste mês já foram geradas.");
+}
+// Repasses aos terapeutas viram contas a pagar: um por terapeuta, com o que ainda falta pagar da competência anterior
+async function gerarRepasses() {
+  const m = UI.mes, comp = addMes(m, -1), r = CAD.diaRepasse || [13, 15];
+  const ult = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
+  const dia = Math.min(Math.max(15, r[0]), r[1], ult);
+  const ts = conferenciaTerapeutas(comp).filter(t => !t.semPrevisao && t.nome !== "Sem terapeuta" && t.devido > 0.005);
+  let n = 0;
+  for (const t of ts) {
+    const id = `rp-${m}-${normTxt(t.nome).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+    const falta = Math.round((t.devido - t.pago) * 100) / 100;
+    if (L.some(x => x.id === id) || falta < 0.01) continue;
+    const fonte = t.fonte === "planilha" ? "valor da planilha da clínica" : `estimado em ${Math.round(PCT() * 100)}% do que os pacientes pagaram`;
+    if (await W(id, { data: `${m}-${String(dia).padStart(2, "0")}`, mes: m, tipo: "S", cat: "Terapeutas", desc: `Repasse terapeuta · ${t.nome}`, pessoa: t.nome, operacao: "",
+      valor: falta, metodo: "Pix", conta: contaAtiva(), status: "previsto", conc: false, origem: "repasse", revisar: false, aprov: "pendente", comp,
+      obs: `Competência ${mesNome(comp)} · ${fonte}`, criadoEm: new Date().toISOString() }, true)) n++;
+  }
+  toast(n ? `${n} repasses de terapeutas criados para ${mesNome(m)}` : `Nenhum repasse novo: os de ${mesNome(m)} já foram gerados ou pagos.`);
 }
 const lista = s => String(s || "").split(/[;\n]+/).map(x => x.trim()).filter(Boolean);
 function lerCad() {

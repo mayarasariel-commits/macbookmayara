@@ -52,6 +52,19 @@ function nomeBate(nomeExtrato, nomeCompleto) {
   }
   return true;
 }
+// Mesmo favorecido em dois lançamentos, mesmo quando um dos nomes veio cortado no PDF ("34.283.172 HERBER…")
+function mesmoFavorecido(x, y) {
+  const doc = s => (String(s || "").match(/^\s*([\d.\/-]{8,})\s/) || [])[1];
+  const dx = doc(x), dy = doc(y);
+  if (dx && dy && dx.replace(/\D/g, "") === dy.replace(/\D/g, "")) return true;
+  const letras = s => tokens(s).filter(t => !/^\d+$/.test(t)).join(" ");
+  const a = letras(x), b = letras(y);
+  if (!a || !b) return false;
+  if (a === b || nomeBate(x, y) || nomeBate(y, x)) return true;
+  const cortado = s => /…|\.\.\.$/.test(String(s || "").trim());
+  if (cortado(x) || cortado(y)) { const [c, l] = a.length <= b.length ? [a, b] : [b, a]; return c.length >= 3 && l.startsWith(c); }
+  return false;
+}
 function limparNome(raw) {
   return String(raw || "")
     .replace(/\s+(\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}|\d{3}\.\d{3}\.\d{3}-\d{2}|\*{3}\.?\d{3}\.\d{3}-\*{2}|\d{4})\s*$/, "")
@@ -249,4 +262,4 @@ function classificarSaida(it, cad) {
 // Destino inicial na conferência
 function destIni(c) { return c.grupo === "clinica" ? "p:" + c.pacId : c.grupo === "novo" ? "pend" : "cat:" + c.cat; }
 
-if (typeof module !== "undefined") module.exports = { CATS, GRUPO_S, NEUTRAS, DEFAULT_CAD, parseExtrato, classificar, classificarSaida, regraBate, destIni, compDe, acharPaciente, scoreNome, metodoDe, nomeBate, normTxt };
+if (typeof module !== "undefined") module.exports = { CATS, GRUPO_S, NEUTRAS, DEFAULT_CAD, parseExtrato, classificar, classificarSaida, regraBate, destIni, compDe, acharPaciente, scoreNome, metodoDe, nomeBate, normTxt, mesmoFavorecido };

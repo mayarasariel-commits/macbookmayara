@@ -253,6 +253,26 @@ function vConc() {
       <div class="inner"><div class="tblwrap"><table><tbody>${d.its.map(x => `<tr><td><input type="checkbox" class="w" data-cc="${x.id}" ${x.conc ? "checked" : ""} aria-label="Conciliado"></td><td><div class="who">${esc(x.pessoa || x.desc)}<small>${esc(x.cat)}</small></div></td><td class="r num ${x.tipo === "E" ? "in" : "out"}">${x.tipo === "E" ? "+" : "−"} ${R$(x.valor)}</td></tr>`).join("") || '<tr><td class="empty">Sem lançamentos realizados neste dia.</td></tr>'}</tbody></table></div></div></details>`).join("") : '<div class="empty">Ainda não há movimentação neste mês. Importe o extrato ou registre um lançamento.</div>'}</div>
   </div>`;
 }
+// Lançamentos realizados no mesmo dia, mesmo tipo, mesmo valor e mesmo favorecido: quase sempre extrato importado duas vezes
+function repetidos(m) {
+  const its = doMes(m).filter(x => x.status === "realizado"), grupos = [], usados = new Set();
+  for (const x of its) {
+    if (usados.has(x.id)) continue;
+    const g = its.filter(y => !usados.has(y.id) && y.data === x.data && y.tipo === x.tipo && contaDe(y) === contaDe(x) && Math.abs(y.valor - x.valor) < 0.005 && (y.id === x.id || mesmoFavorecido(x.pessoa, y.pessoa)));
+    g.forEach(y => usados.add(y.id)); g.sort((a, b) => (b.pessoa || "").length - (a.pessoa || "").length);
+    const r = g.filter((y, k) => !k || !y.naoRep); if (r.length > 1) grupos.push(r);
+  }
+  return grupos.sort((a, b) => a[0].data.localeCompare(b[0].data));
+}
+function vRepetidos(m) {
+  const gs = repetidos(m); if (!gs.length) return "";
+  const extra = gs.reduce((s, g) => s + g.length - 1, 0);
+  return `<div class="panel"><div class="ph"><div><h2>Possíveis lançamentos repetidos · ${extra}</h2><p>Mesmo dia, mesmo valor e mesmo favorecido. Confira no extrato quantos Pix existem: se foi um só, exclua as cópias. Às vezes são dois pagamentos de verdade.</p></div></div>
+   <div class="tblwrap"><table><thead><tr><th>Data</th><th>Favorecido</th><th>Categoria</th><th class="r">Valor</th><th></th></tr></thead><tbody>
+   ${gs.map(g => g.map((x, k) => `<tr class="${k ? "rev" : ""}"><td class="num">${dBR(x.data)}</td><td><div class="who">${esc(x.pessoa || x.desc)}<small>${k ? "cópia" : "manter este"}${x.criadoEm ? " · lançado em " + esc(dBR(String(x.criadoEm).slice(0, 10))) : ""}</small></div></td><td>${esc(x.cat)}</td>
+     <td class="r num ${x.tipo === "E" ? "in" : "out"}">${x.tipo === "E" ? "+" : "−"} ${R$(x.valor)}</td><td class="acoes">${k && canWrite ? `<button class="w" data-rmdup="${x.id}">Excluir cópia</button> <button class="w" data-naorep="${x.id}">São dois pagamentos</button>` : ""}</td></tr>`).join("")).join("")}
+   </tbody></table></div></div>`;
+}
 function vImp(imp) {
   const n = { conc: 0, prev: 0, novo: 0, ja: 0 }; imp.itens.forEach(i => n[i.acao]++);
   const lab = { conc: '<span class="chip acc">Conciliar</span>', prev: '<span class="chip acc">Baixar previsto</span>', novo: '<span class="chip warn">Novo</span>', ja: '<span class="chip ok">Já conciliado</span>' };
@@ -410,6 +430,9 @@ document.addEventListener("click", async e => {
   if (d.novo) { abrir(null, d.novo === "S" ? "S" : "E", d.novo === "S"); return; }
   if (d.ed) { abrir(L.find(x => x.id === d.ed)); return; }
   if (d.ok) { await W(d.ok, { revisar: false }); return; }
+  if (d.naorep) { b.disabled = true; if (await W(d.naorep, { naoRep: true })) toast("Ok, os dois ficam"); else b.disabled = false; return; }
+  if (d.rmdup) { if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Confirmar exclusão"; return; }
+    b.disabled = true; try { await db.collection("lanc").doc(d.rmdup).delete(); toast("Cópia excluída"); } catch (err) { b.disabled = false; toast("Não foi possível excluir."); } return; }
   if (d.ap) { b.disabled = true; if (await W(d.ap, { aprov: "aprovado", aprovPor: meId || "", aprovEm: new Date().toISOString() })) toast("Pagamento aprovado"); else b.disabled = false; return; }
   if (d.rp) { b.disabled = true; if (await W(d.rp, { aprov: "reprovado", aprovPor: meId || "", aprovEm: new Date().toISOString() })) toast("Pagamento reprovado"); else b.disabled = false; return; }
   if (d.pg) { const x = L.find(y => y.id === d.pg); if (!x.valor) { toast("Informe o valor antes de marcar como pago."); return; }
@@ -470,7 +493,7 @@ function casar(itens) {
   const usados = new Set(); const out = [];
   for (const it of itens) {
     const mesmos = L.filter(x => !usados.has(x.id) && x.tipo === it.tipo && Math.abs(x.valor - it.valor) < 0.01);
-    let m = mesmos.find(x => x.status === "realizado" && x.data === it.data && x.conc && (!x.pessoa || nomeBate(it.nome, x.pessoa) || nomeBate(x.pessoa, it.nome) || normTxt(x.pessoa) === normTxt(it.nome)));
+    let m = mesmos.find(x => x.status === "realizado" && x.data === it.data && x.conc && (!x.pessoa || mesmoFavorecido(it.nome, x.pessoa)));
     let acao = "ja";
     if (!m) { m = mesmos.find(x => x.status === "realizado" && !x.conc && Math.abs(new Date(x.data) - new Date(it.data)) <= 3 * 864e5); acao = "conc"; }
     if (!m) { m = mesmos.find(x => x.status === "previsto" && Math.abs(new Date(x.data) - new Date(it.data)) <= 10 * 864e5); acao = "prev"; }

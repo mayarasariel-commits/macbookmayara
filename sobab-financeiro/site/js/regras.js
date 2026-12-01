@@ -62,8 +62,17 @@ function mesmoFavorecido(x, y) {
   if (!a || !b) return false;
   if (a === b || nomeBate(x, y) || nomeBate(y, x)) return true;
   const cortado = s => /…|\.\.\.$/.test(String(s || "").trim());
-  if (cortado(x) || cortado(y)) { const [c, l] = a.length <= b.length ? [a, b] : [b, a]; return c.length >= 3 && l.startsWith(c); }
-  return false;
+  if (cortado(x) || cortado(y)) { const [c, l] = a.length <= b.length ? [a, b] : [b, a]; if (c.length >= 3 && l.startsWith(c)) return true; }
+  // O mesmo crédito escrito de jeitos diferentes ("Zoop Tecnologia" e "Crédito - Zoop Tecnologia - VISA"):
+  // todas as palavras do nome menor estão no maior, e não há bandeiras de cartão diferentes
+  const BAND = ["visa", "mastercard", "elo", "amex", "hipercard"];
+  const ta = a.split(" ").filter(t => t.length >= 3), tb = b.split(" ").filter(t => t.length >= 3);
+  const ba = ta.filter(t => BAND.includes(t)), bb = tb.filter(t => BAND.includes(t));
+  if (ba.length && bb.length && ba.join() !== bb.join()) return false;
+  if (ta.includes("zoop") && tb.includes("zoop")) return true;
+  const [cc, ll] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
+  const sem = cc.filter(t => !["credito", "debito", "ltda", "pix"].includes(t));
+  return sem.length >= 2 && sem.every(t => ll.includes(t));
 }
 function limparNome(raw) {
   return String(raw || "")

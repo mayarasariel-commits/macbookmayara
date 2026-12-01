@@ -105,3 +105,9 @@ test("mesmo favorecido mesmo com o nome cortado no PDF", () => {
   assert.equal(R.mesmoFavorecido("ANA PAULA TESTE", "ANA MARIA TESTE"), false);
   assert.equal(R.mesmoFavorecido("Crédito - Zoop - VISA", "Crédito - Zoop - MASTERCARD"), false);
 });
+
+test("mesmo crédito de cartão com nomes diferentes, sem misturar bandeiras", () => {
+  assert.equal(R.mesmoFavorecido("ZOOP TECNOLOGIA E MEIOS DE PAGAMENTO", "Crédito - Zoop Tecnologia - VISA"), true);
+  assert.equal(R.mesmoFavorecido("Crédito - Zoop Tecnologia - VISA", "Crédito - Zoop Tecnologia - MASTERCARD"), false);
+  assert.equal(R.mesmoFavorecido("Silva", "Maria Silva"), false);
+});

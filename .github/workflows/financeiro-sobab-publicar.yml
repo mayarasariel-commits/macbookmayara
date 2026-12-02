@@ -48,6 +48,20 @@ jobs:
           umask 077
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          # Confere o formato da chave sem mostrar o conteúdo
+          python3 - "$RUNNER_TEMP/sa.json" <<'PY'
+          import json, sys
+          try:
+              d = json.load(open(sys.argv[1]))
+          except Exception as e:
+              print("A chave colada não é um JSON válido:", type(e).__name__, "| tamanho", len(open(sys.argv[1]).read()), "caracteres")
+              sys.exit(1)
+          print("tipo:", d.get("type"), "| projeto:", d.get("project_id"),
+                "| tem chave privada:", "BEGIN PRIVATE KEY" in d.get("private_key", ""),
+                "| conta:", str(d.get("client_email", "")).split("@")[0])
+          if d.get("type") != "service_account" or d.get("project_id") != "financeiro-sobab-5b4f6":
+              print("A chave não é de uma conta de serviço do projeto financeiro-sobab-5b4f6"); sys.exit(1)
+          PY
           npx --yes firebase-tools@13 deploy --only hosting,firestore:rules --project financeiro-sobab-5b4f6 --non-interactive
           rm -f "$RUNNER_TEMP/sa.json"
       - name: Conferir o site publicado

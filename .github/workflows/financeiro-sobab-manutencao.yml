@@ -1,0 +1,44 @@
+name: Financeiro SOBAB · correção de dados
+
+# Aplica no Firestore os arquivos de correção novos ou alterados em sobab-financeiro/manutencao/.
+# Cada arquivo lista lançamentos por id e impressão digital (sem valores nem nomes); ver manutencao/aplicar.js.
+on:
+  push:
+    branches: [main]
+    paths: ["sobab-financeiro/manutencao/*.json"]
+
+concurrency:
+  group: financeiro-sobab-manutencao
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  corrigir:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sobab-financeiro
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Aplicar as correções
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ANTES: ${{ github.event.before }}
+        run: |
+          if [ -z "$SA" ]; then echo "Sem o segredo FIREBASE_SERVICE_ACCOUNT: nada aplicado."; exit 1; fi
+          umask 077
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          arquivos=$(git diff --name-only --diff-filter=AM "$ANTES" "$GITHUB_SHA" -- 'manutencao/*.json' | sed 's#^sobab-financeiro/##')
+          for f in $arquivos; do
+            echo "== $f"
+            node manutencao/aplicar.js "$f"
+          done
+          rm -f "$RUNNER_TEMP/sa.json"

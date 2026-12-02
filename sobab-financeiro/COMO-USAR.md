@@ -49,6 +49,8 @@ Uma vez por mês, entre em **Acessos > Baixar backup completo** e guarde o arqui
 
 O código fica em `sobab-financeiro/` neste repositório. Quando uma mudança entra no `main`, o workflow `financeiro-sobab-publicar.yml` publica o site e as regras sozinho. Ele usa o segredo `FIREBASE_SERVICE_ACCOUNT` do repositório: a chave JSON de uma conta de serviço do projeto com o papel Administrador do Firebase. Sem o segredo, o workflow não publica nada.
 
+Para trocar a chave: gere uma nova no Google Cloud (conta de serviço `publicar-site`, aba Chaves, JSON), copie o arquivo inteiro pelo Terminal com `pbcopy < arquivo.json` e cole em Settings > Secrets and variables > Actions > `FIREBASE_SERVICE_ACCOUNT`. Copiar pelo TextEdit pode cortar o final da chave.
+
 Para publicar à mão, use o Firebase CLI logado na conta dona do projeto:
 
 ```bash

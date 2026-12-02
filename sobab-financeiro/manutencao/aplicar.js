@@ -72,6 +72,29 @@ const paraFs = v => typeof v === "number" ? { doubleValue: v } : typeof v === "b
   }
   console.log(`Apagados: ${cont.apagar} · ajustados: ${cont.ajustar} · já não existiam: ${cont.ja} · não conferiram: ${cont.difere}`);
 
+  // Exportação para diagnóstico: os lançamentos do período saem criptografados (AES-256-GCM, chave
+  // protegida com a chave pública de manutencao/chave_publica.pem). Só quem tem a chave privada lê.
+  if (ops.exportar) {
+    const docs = [];
+    let pg = "";
+    do {
+      const r = await (await fetch(`${BASE}${RAIZ}/lanc?pageSize=300${pg ? "&pageToken=" + pg : ""}`, { headers: H })).json();
+      for (const d of r.documents || []) {
+        const x = Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, valor(v)]));
+        if (x.data >= ops.exportar.de && x.data <= ops.exportar.ate) docs.push({ id: d.name.split("/").pop(), ...x, _ut: d.updateTime });
+      }
+      pg = r.nextPageToken;
+    } while (pg);
+    const chave = crypto.randomBytes(32), iv = crypto.randomBytes(12);
+    const c = crypto.createCipheriv("aes-256-gcm", chave, iv);
+    const cifra = Buffer.concat([c.update(require("zlib").gzipSync(JSON.stringify(docs))), c.final()]);
+    const pub = fs.readFileSync(require("path").join(__dirname, "chave_publica.pem"));
+    const ck = crypto.publicEncrypt({ key: pub, oaepHash: "sha256" }, chave);
+    const pacote = [ck, iv, c.getAuthTag(), cifra].map(b => b.toString("base64")).join(".");
+    console.log(`Exportados ${docs.length} lançamentos (criptografados):`);
+    for (let i = 0; i < pacote.length; i += 2000) console.log("CRIPT " + String(i / 2000).padStart(4, "0") + " " + pacote.slice(i, i + 2000));
+  }
+
   // Conferência: saldo da conta no sistema contra o extrato, sem mostrar o valor
   if (ops.saldoEsperado) {
     const cad = await (await fetch(`${BASE}${RAIZ}/cad/geral`, { headers: H })).json();

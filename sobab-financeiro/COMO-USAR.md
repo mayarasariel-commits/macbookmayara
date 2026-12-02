@@ -47,7 +47,9 @@ Uma vez por mês, entre em **Acessos > Baixar backup completo** e guarde o arqui
 
 ## Para quem for mexer no sistema
 
-O código fica em `sobab-financeiro/` neste repositório. Depois de mudar o código, publique com o Firebase CLI logado na conta dona do projeto:
+O código fica em `sobab-financeiro/` neste repositório. Quando uma mudança entra no `main`, o workflow `financeiro-sobab-publicar.yml` publica o site e as regras sozinho. Ele usa o segredo `FIREBASE_SERVICE_ACCOUNT` do repositório: a chave JSON de uma conta de serviço do projeto com o papel Administrador do Firebase. Sem o segredo, o workflow não publica nada.
+
+Para publicar à mão, use o Firebase CLI logado na conta dona do projeto:
 
 ```bash
 cd sobab-financeiro

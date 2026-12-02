@@ -253,6 +253,62 @@ function vConc() {
       <div class="inner"><div class="tblwrap"><table><tbody>${d.its.map(x => `<tr><td><input type="checkbox" class="w" data-cc="${x.id}" ${x.conc ? "checked" : ""} aria-label="Conciliado"></td><td><div class="who">${esc(x.pessoa || x.desc)}<small>${esc(x.cat)}</small></div></td><td class="r num ${x.tipo === "E" ? "in" : "out"}">${x.tipo === "E" ? "+" : "−"} ${R$(x.valor)}</td></tr>`).join("") || '<tr><td class="empty">Sem lançamentos realizados neste dia.</td></tr>'}</tbody></table></div></div></details>`).join("") : '<div class="empty">Ainda não há movimentação neste mês. Importe o extrato ou registre um lançamento.</div>'}</div>
   </div>`;
 }
+// Lançamentos realizados no mesmo dia, mesmo tipo, mesmo valor e mesmo favorecido: quase sempre extrato importado duas vezes
+function repetidos(m) {
+  const its = doMes(m).filter(x => x.status === "realizado"), grupos = [], usados = new Set();
+  for (const x of its) {
+    if (usados.has(x.id)) continue;
+    const g = its.filter(y => !usados.has(y.id) && y.data === x.data && y.tipo === x.tipo && contaDe(y) === contaDe(x) && Math.abs(y.valor - x.valor) < 0.005 && (y.id === x.id || mesmoFavorecido(x.pessoa, y.pessoa)));
+    if (g.length < 2) continue;
+    g.sort((a, b) => (b.pessoa || "").length - (a.pessoa || "").length);
+    const r = g.filter((y, k) => !k || !y.naoRep); if (r.length > 1) { r.forEach(y => usados.add(y.id)); grupos.push(r); }
+  }
+  // Conta prevista marcada como paga à mão (sem favorecido ou sem conferir) que também veio no extrato
+  const dias = (p, q) => Math.abs(new Date(p) - new Date(q)) / 864e5;
+  for (const x of its) {
+    if (usados.has(x.id) || x.naoRep) continue;
+    const doBanco = y => ["extrato", "importacao"].includes(y.origem);
+    const base = y => y.id !== x.id && !usados.has(y.id) && y.conc && doBanco(y) && y.tipo === x.tipo && Math.abs(y.valor - x.valor) < 0.005;
+    let e = null;
+    // conta prevista marcada como paga à mão, sem favorecido ou sem conferir
+    if (["recorrente", "manual", "repasse"].includes(x.origem) && !(x.pessoa && x.conc)) e = its.find(y => base(y) && dias(y.data, x.data) <= 5);
+    // comprovante lançado à mão e o mesmo Pix vindo do extrato em outro dia
+    if (!e && ["comprovante", "manual"].includes(x.origem) && x.pessoa) e = its.find(y => base(y) && y.data !== x.data && dias(y.data, x.data) <= 3 && mesmoFavorecido(x.pessoa, y.pessoa));
+    if (!e) continue;
+    usados.add(x.id); usados.add(e.id);
+    // o comprovante guarda a competência e as observações: fica ele, na data do banco
+    grupos.push(x.origem === "comprovante" ? [x, e] : [e, x]);
+  }
+  return grupos.sort((a, b) => a[0].data.localeCompare(b[0].data));
+}
+// Previsto de Contas a pagar que já aparece pago (mesmo valor, até 10 dias de distância): dá baixa
+function previstosPagos(m) {
+  const its = doMes(m).filter(x => x.tipo === "S"), usados = new Set(), out = [];
+  const dias = (p, q) => Math.abs(new Date(p) - new Date(q)) / 864e5;
+  for (const p of its.filter(x => x.status === "previsto")) {
+    const r = its.find(y => y.status === "realizado" && !usados.has(y.id) && !y.baixaDe && dias(y.data, p.data) <= 10 &&
+      (+p.valor ? Math.abs(y.valor - p.valor) < 0.01 && (y.cat === p.cat || (p.pessoa && mesmoFavorecido(p.pessoa, y.pessoa))) : y.cat === p.cat && p.pessoa && mesmoFavorecido(p.pessoa, y.pessoa)));
+    if (r) { usados.add(r.id); out.push({ p, r }); }
+  }
+  return out;
+}
+async function baixarPagos() {
+  const ps = previstosPagos(UI.mes); let n = 0;
+  for (const { p, r } of ps) {
+    const ok = await W(r.id, { baixaDe: p.desc || p.cat, ...(p.aprov && p.aprov !== "pendente" ? { aprovPrevisto: p.aprov } : {}), ...(p.comp && !r.comp ? { comp: p.comp } : {}) });
+    if (ok) { try { await db.collection("lanc").doc(p.id).delete(); n++; } catch (e) { /* segue */ } }
+  }
+  toast(n ? `${n} contas previstas baixadas: já estavam pagas no extrato` : "Nenhuma conta prevista encontrada no extrato.");
+}
+function vRepetidos(m) {
+  const gs = repetidos(m); if (!gs.length) return "";
+  const extra = gs.reduce((s, g) => s + g.length - 1, 0);
+  return `<div class="panel"><div class="ph"><div><h2>Possíveis lançamentos repetidos · ${extra}</h2><p>Mesmo dia, mesmo valor e mesmo favorecido. Confira no extrato quantos Pix existem: se foi um só, exclua as cópias. Às vezes são dois pagamentos de verdade.</p></div></div>
+   <div class="tblwrap"><table><thead><tr><th>Data</th><th>Favorecido</th><th>Categoria</th><th class="r">Valor</th><th></th></tr></thead><tbody>
+   ${gs.map(g => g.map((x, k) => `<tr class="${k ? "rev" : ""}"><td class="num">${dBR(x.data)}</td><td><div class="who">${esc(x.pessoa || x.desc)}<small>${k ? "cópia" : "manter este"}${x.criadoEm ? " · lançado em " + esc(dBR(String(x.criadoEm).slice(0, 10))) : ""}</small></div></td><td>${esc(x.cat)}</td>
+     <td class="r num ${x.tipo === "E" ? "in" : "out"}">${x.tipo === "E" ? "+" : "−"} ${R$(x.valor)}</td><td class="acoes">${k && canWrite ? `<button class="w" data-rmdup="${x.id}">Excluir cópia</button> <button class="w" data-naorep="${x.id}">São dois pagamentos</button>` : ""}</td></tr>`).join("")).join("")}
+   </tbody></table></div></div>`;
+}
 function vImp(imp) {
   const n = { conc: 0, prev: 0, novo: 0, ja: 0 }; imp.itens.forEach(i => n[i.acao]++);
   const lab = { conc: '<span class="chip acc">Conciliar</span>', prev: '<span class="chip acc">Baixar previsto</span>', novo: '<span class="chip warn">Novo</span>', ja: '<span class="chip ok">Já conciliado</span>' };
@@ -276,7 +332,7 @@ function vPagar() {
    <td>${chipSt(x)}${x.aprovPor ? `<div class="muted" style="font-size:.78rem">por <span data-name="${esc(x.aprovPor)}">…</span></div>` : ""}</td>
    <td class="acoes">${x.aprov !== "aprovado" ? `<button class="ap pri" data-ap="${x.id}">Aprovar</button> ` : ""}${x.aprov === "pendente" ? `<button class="ap" data-rp="${x.id}">Reprovar</button> ` : ""}<button class="${canWrite ? "pri" : ""} w" data-pg="${x.id}" ${x.aprov !== "aprovado" ? "disabled title='Aprove antes de pagar'" : ""}>Marcar pago</button></td></tr>`;
   return `<div class="panel"><div class="ph"><div><h2>Contas a pagar · ${mesNome(m)}</h2><p>${canWrite ? "A diretoria aprova, você paga e marca como pago. Depois a conciliação confere com o extrato." : "Confira cada conta e clique em Aprovar ou Reprovar. O financeiro só paga o que estiver aprovado."}</p></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="w" id="genFix">Gerar contas fixas do mês</button><button class="pri w" data-novo="S">Nova conta ou repasse</button></div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="w" id="genFix">Gerar contas fixas do mês</button><button class="w" id="genRep">Gerar repasses dos terapeutas</button>${previstosPagos(m).length ? `<button class="w" id="baixaPg">Dar baixa nos já pagos (${previstosPagos(m).length})</button>` : ""}<button class="pri w" data-novo="S">Nova conta ou repasse</button></div></div>
    <div class="tblwrap"><table><thead><tr><th>Venc.</th><th>Conta</th><th class="r">Valor</th><th>Aprovação</th><th></th></tr></thead><tbody>${prev.map(row).join("") || '<tr><td colspan="5" class="empty">Nenhuma conta prevista neste mês.</td></tr>'}</tbody>
    <tfoot><tr><td colspan="2">${prev.length} contas previstas</td><td class="r num">${R$(tot)}</td><td colspan="2"></td></tr></tfoot></table></div></div>
   <div class="panel"><div class="ph"><div><h2>Pagas no mês</h2><p>${pagas.length} pagamentos · ${R$(sum(pagas))}</p></div></div>
@@ -397,7 +453,7 @@ function afterRender() {
   on("#okAll", "click", async e => { e.target.disabled = true; const rs = filtrados().filter(x => x.revisar); for (const x of rs) await W(x.id, { revisar: false }); toast(rs.length + " categorias confirmadas"); });
   on("#impTxtGo", "click", lerTexto);
   on("#impCancel", "click", () => { UI.imp = null; render(); }); on("#impApply", "click", aplicarImp);
-  on("#genFix", "click", gerarFixas); on("#xMes", "click", () => exportMes(UI.mes)); on("#xAll", "click", exportTudo);
+  on("#genFix", "click", gerarFixas); on("#genRep", "click", gerarRepasses); on("#baixaPg", "click", baixarPagos); on("#xMes", "click", () => exportMes(UI.mes)); on("#xAll", "click", exportTudo);
   on("#fechar", "click", fecharMes); on("#cIniSave", "click", async () => { const v = $("#cIni").value; const r = await WM(UI.mes, { saldoInicial: v === "" ? null : +v }); if (r) toast("Saldo inicial salvo"); });
   on("#cadSave", "click", salvarCad);
   if (UI.tab === "acessos") afterAcessos();
@@ -410,6 +466,13 @@ document.addEventListener("click", async e => {
   if (d.novo) { abrir(null, d.novo === "S" ? "S" : "E", d.novo === "S"); return; }
   if (d.ed) { abrir(L.find(x => x.id === d.ed)); return; }
   if (d.ok) { await W(d.ok, { revisar: false }); return; }
+  if (d.naorep) { b.disabled = true; if (await W(d.naorep, { naoRep: true })) toast("Ok, os dois ficam"); else b.disabled = false; return; }
+  if (d.rmdup) { if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Confirmar exclusão"; return; }
+    b.disabled = true;
+    const g = repetidos(UI.mes).find(g => g.some(x => x.id === d.rmdup)), fica = g && g[0], sai = L.find(x => x.id === d.rmdup);
+    if (fica && sai && fica.data !== sai.data && !["extrato", "importacao"].includes(fica.origem) && ["extrato", "importacao"].includes(sai.origem))
+      await W(fica.id, { data: sai.data, mes: sai.data.slice(0, 7), conc: true });
+    try { await db.collection("lanc").doc(d.rmdup).delete(); toast("Cópia excluída"); } catch (err) { b.disabled = false; toast("Não foi possível excluir."); } return; }
   if (d.ap) { b.disabled = true; if (await W(d.ap, { aprov: "aprovado", aprovPor: meId || "", aprovEm: new Date().toISOString() })) toast("Pagamento aprovado"); else b.disabled = false; return; }
   if (d.rp) { b.disabled = true; if (await W(d.rp, { aprov: "reprovado", aprovPor: meId || "", aprovEm: new Date().toISOString() })) toast("Pagamento reprovado"); else b.disabled = false; return; }
   if (d.pg) { const x = L.find(y => y.id === d.pg); if (!x.valor) { toast("Informe o valor antes de marcar como pago."); return; }
@@ -470,7 +533,7 @@ function casar(itens) {
   const usados = new Set(); const out = [];
   for (const it of itens) {
     const mesmos = L.filter(x => !usados.has(x.id) && x.tipo === it.tipo && Math.abs(x.valor - it.valor) < 0.01);
-    let m = mesmos.find(x => x.status === "realizado" && x.data === it.data && x.conc && (!x.pessoa || nomeBate(it.nome, x.pessoa) || nomeBate(x.pessoa, it.nome) || normTxt(x.pessoa) === normTxt(it.nome)));
+    let m = mesmos.find(x => x.status === "realizado" && x.data === it.data && x.conc && (!x.pessoa || mesmoFavorecido(it.nome, x.pessoa)));
     let acao = "ja";
     if (!m) { m = mesmos.find(x => x.status === "realizado" && !x.conc && Math.abs(new Date(x.data) - new Date(it.data)) <= 3 * 864e5); acao = "conc"; }
     if (!m) { m = mesmos.find(x => x.status === "previsto" && Math.abs(new Date(x.data) - new Date(it.data)) <= 10 * 864e5); acao = "prev"; }
@@ -498,6 +561,24 @@ async function gerarFixas() {
       conta: contaAtiva(), status: "previsto", conc: false, origem: "recorrente", revisar: false, aprov: "pendente", obs: (f.obs || "") + (+f.valor ? "" : (f.obs ? " · " : "") + "Valor a definir"), criadoEm: new Date().toISOString() }, true)) n++;
   }
   toast(n ? `${n} contas fixas criadas para ${mesNome(m)}` : "As contas fixas deste mês já foram geradas.");
+}
+// Repasses aos terapeutas viram contas a pagar: um por terapeuta, com o que ainda falta pagar da competência anterior
+async function gerarRepasses() {
+  const m = UI.mes, comp = addMes(m, -1), r = CAD.diaRepasse || [13, 15];
+  const ult = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
+  const dia = Math.min(Math.max(15, r[0]), r[1], ult);
+  const ts = conferenciaTerapeutas(comp).filter(t => !t.semPrevisao && t.nome !== "Sem terapeuta" && t.devido > 0.005);
+  let n = 0;
+  for (const t of ts) {
+    const id = `rp-${m}-${normTxt(t.nome).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+    const falta = Math.round((t.devido - t.pago) * 100) / 100;
+    if (L.some(x => x.id === id) || falta < 0.01) continue;
+    const fonte = t.fonte === "planilha" ? "valor da planilha da clínica" : `estimado em ${Math.round(PCT() * 100)}% do que os pacientes pagaram`;
+    if (await W(id, { data: `${m}-${String(dia).padStart(2, "0")}`, mes: m, tipo: "S", cat: "Terapeutas", desc: `Repasse terapeuta · ${t.nome}`, pessoa: t.nome, operacao: "",
+      valor: falta, metodo: "Pix", conta: contaAtiva(), status: "previsto", conc: false, origem: "repasse", revisar: false, aprov: "pendente", comp,
+      obs: `Competência ${mesNome(comp)} · ${fonte}`, criadoEm: new Date().toISOString() }, true)) n++;
+  }
+  toast(n ? `${n} repasses de terapeutas criados para ${mesNome(m)}` : `Nenhum repasse novo: os de ${mesNome(m)} já foram gerados ou pagos.`);
 }
 const lista = s => String(s || "").split(/[;\n]+/).map(x => x.trim()).filter(Boolean);
 function lerCad() {

@@ -97,3 +97,17 @@ test("competência da clínica respeita o dia de corte", () => {
   assert.equal(R.compDe("2026-11-16", 15), "2026-11");
   assert.equal(R.compDe("2026-01-05", 15), "2025-12");
 });
+
+test("mesmo favorecido mesmo com o nome cortado no PDF", () => {
+  assert.equal(R.mesmoFavorecido("12.345.678 FULANO…", "12.345.678 FULANO DE TAL SOUZA"), true);
+  assert.equal(R.mesmoFavorecido("12.345.678 BELTRANA …", "BELTRANA DOS SANTOS"), true);
+  assert.equal(R.mesmoFavorecido("12.345.678 FULANO…", "98.765.432 BELTRANA DOS SANTOS"), false);
+  assert.equal(R.mesmoFavorecido("ANA PAULA TESTE", "ANA MARIA TESTE"), false);
+  assert.equal(R.mesmoFavorecido("Crédito - Zoop - VISA", "Crédito - Zoop - MASTERCARD"), false);
+});
+
+test("mesmo crédito de cartão com nomes diferentes, sem misturar bandeiras", () => {
+  assert.equal(R.mesmoFavorecido("ZOOP TECNOLOGIA E MEIOS DE PAGAMENTO", "Crédito - Zoop Tecnologia - VISA"), true);
+  assert.equal(R.mesmoFavorecido("Crédito - Zoop Tecnologia - VISA", "Crédito - Zoop Tecnologia - MASTERCARD"), false);
+  assert.equal(R.mesmoFavorecido("Silva", "Maria Silva"), false);
+});

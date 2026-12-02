@@ -98,7 +98,7 @@ function vSemana() {
 // Saldo dia a dia (antiga aba Conciliação diária), agora dentro da aba Conciliação
 function painelSaldosDia() {
   const h = vConc(), i = h.indexOf('<div class="panel"><div class="ph"><div><h2>Conciliação de');
-  return i < 0 ? "" : h.slice(i);
+  return vRepetidos(UI.mes) + (i < 0 ? "" : h.slice(i));
 }
 function vSemRes(imp) {
   const its = imp.itens.map((i, k) => ({ i, k }));
@@ -325,9 +325,11 @@ function dadosRel(r, m, f) {
         ["Devido aos professores", tot(pr, "devido"), "pela planilha de cálculo", 1], ["Pago aos professores", tot(pr, "pago"), mesNome(m), 1],
         ["Para conferir", [...t, ...pr].filter(x => Math.abs(x.dif) >= 1).length, "pessoas com diferença", 0]],
       tabelas: [
-        { titulo: `Terapeutas · competência ${mesNome(comp)}`, cols: ["Terapeuta", "Pacientes pagos", "Recebido", "Devido", "Pago", "Datas", "Diferença", "Situação"], money: [2, 3, 4, 6], total: true,
-          rows: t.map(x => [x.nome, x.n || "", x.rec || "", x.devido, x.pago || "", x.datas.join(", "), x.dif, x.semPrevisao ? "Pago sem valor devido na competência" : situacao(x.dif)]) },
-        { titulo: `Professores · ${mesNome(m)}`, cols: ["Professor", "Função", "Devido", "Pago", "Datas", "Diferença", "Situação"], money: [2, 3, 5], total: true,
+        { titulo: `Terapeutas · competência ${mesNome(comp)}`, nota: t.some(x => x.fonte === "planilha")
+            ? "Recebido: o que os pacientes do terapeuta pagaram na competência. Devido: o “Total a receber” da planilha da clínica. Pago: os Pix enviados ao terapeuta. Diferença: devido menos pago."
+            : `Sem a planilha da clínica deste mês, o devido é uma estimativa: ${Math.round(PCT() * 100)}% do que o sistema identificou como pago pelos pacientes de cada terapeuta. Pagamentos de pacientes não identificados ficam de fora, por isso aparece “pago a mais”. Para conferir de verdade, cadastre os valores da planilha em Cadastros.`, cols: ["Terapeuta", "Pacientes pagos", "Recebido", "Devido", "Pago", "Datas", "Diferença", "Situação"], money: [2, 3, 4, 6], total: true,
+          rows: t.map(x => [x.nome, x.n || "", x.rec || "", x.devido, x.pago || "", x.datas.join(", "), x.dif, x.semPrevisao ? "Pago sem valor devido na competência" : x.fonte === "planilha" ? situacao(x.dif) : "Estimado: " + situacao(x.dif).toLowerCase()]) },
+        { titulo: `Professores · ${mesNome(m)}`, nota: pr.some(x => x.semPrevisao) ? "“Pago sem previsão” quer dizer que o valor desse professor neste mês ainda não está em Cadastros > Pagamento de professores. Cadastre lá o devido de cada um e a conferência fica completa." : "", cols: ["Professor", "Função", "Devido", "Pago", "Datas", "Diferença", "Situação"], money: [2, 3, 5], total: true,
           rows: pr.map(x => [x.nome, x.funcao, x.devido || "", x.pago || "", x.datas, x.dif, x.semPrevisao ? "Pago sem previsão no cadastro" : situacao(x.dif)]) }
       ]
     };
@@ -383,7 +385,7 @@ function vRel() {
     <div class="filters"><div class="seg" role="group" aria-label="Tipo de relatório">${RELS.map(([k, t]) => `<button data-rel="${k}" aria-pressed="${r === k}">${t}</button>`).join("")}</div></div>
     ${comFiltro ? `<div class="filters fbar"><span class="flab">Filtrar</span><div class="seg" role="group" aria-label="Filtrar por situação">${fl.map(([k, t]) => `<button data-relf="${k}" aria-pressed="${f === k}">${t}</button>`).join("")}</div></div>` : ""}
     <div class="kpis">${d.kpis.map(([a, v, sub, money]) => `<div class="kpi"><span>${esc(a)}</span><b class="num">${money ? R$(v) : v}</b><em>${esc(sub || "")}</em></div>`).join("")}</div>
-    ${d.tabelas.map(t => `<h3 style="margin:20px 0 8px">${esc(t.titulo)}</h3>${tabelaHTML(t)}`).join("")}</div>`;
+    ${d.tabelas.map(t => `<h3 style="margin:20px 0 8px">${esc(t.titulo)}</h3>${t.nota ? `<p class="muted" style="margin:0 0 8px">${esc(t.nota)}</p>` : ""}${tabelaHTML(t)}`).join("")}</div>`;
 }
 function textoRel(d) {
   const f = (v, money) => money ? R$(v).replace(/ /g, " ") : String(v ?? "");

@@ -1,0 +1,30 @@
+{
+ "descricao": "Restaura o Pix de 09/11/2026 de marketing digital: as duas versões dele foram apagadas na limpeza de novembro (uma pelo botão da Conciliação, outra pelo arquivo 2026-12-novembro-repetidos). O favorecido fica em branco aqui por ser repositório público.",
+ "conta": "cora",
+ "ate": "2026-11-30",
+ "saldoEsperado": "0253d0fdcfff13f5",
+ "restaurar": [
+  {
+   "id": "imp-s-2026-11-09-06",
+   "campos": {
+    "data": "2026-11-09",
+    "mes": "2026-11",
+    "tipo": "S",
+    "valor": 1500.0,
+    "cat": "Profissional",
+    "desc": "Marketing Digital",
+    "pessoa": "",
+    "operacao": "Transferência Pix enviada via chave",
+    "metodo": "Pix",
+    "status": "realizado",
+    "conc": true,
+    "conta": "cora",
+    "origem": "importacao",
+    "aprov": "aprovado",
+    "revisar": false,
+    "obs": "Restaurado em 02/12/2026 depois da limpeza de repetidos",
+    "criadoEm": "2026-11-16T14:50:00-03:00"
+   }
+  }
+ ]
+}

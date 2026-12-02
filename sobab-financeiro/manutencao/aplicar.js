@@ -4,7 +4,8 @@
 //
 // O arquivo fica num repositório público, então não leva valores nem nomes: cada lançamento é
 // identificado pelo id e conferido por uma impressão digital (sha256 de "data|tipo|valor", 16 caracteres).
-// Só é apagado ou alterado o lançamento cuja impressão digital confere. O log mostra só ids e contagens.
+// Só é apagado ou alterado o lançamento cuja impressão digital confere; com "manter", só se o lançamento que fica ainda existir.
+// O log mostra só ids e contagens.
 const fs = require("fs");
 const crypto = require("crypto");
 
@@ -56,6 +57,8 @@ const paraFs = v => typeof v === "number" ? { doubleValue: v } : typeof v === "b
     const x = await ler(op.id);
     if (!x) { cont.ja++; console.log(op.id, "já não existe"); continue; }
     if (digital(x) !== op.h) { cont.difere++; console.log(op.id, "não confere, ficou como está"); continue; }
+    // "manter": o lançamento que fica no lugar da cópia. Se ele já não existir, a cópia não é apagada.
+    if (op.manter && !(await ler(op.manter))) { cont.difere++; console.log(op.id, "o lançamento que deveria ficar não existe mais, a cópia ficou"); continue; }
     escritas.push({ delete: `${RAIZ}/lanc/${op.id}`, currentDocument: { updateTime: x._ut } }); cont.apagar++;
     console.log(op.id, "será apagado");
   }
@@ -66,11 +69,18 @@ const paraFs = v => typeof v === "number" ? { doubleValue: v } : typeof v === "b
       updateMask: { fieldPaths: Object.keys(op.set) }, currentDocument: { updateTime: x._ut } }); cont.ajustar++;
     console.log(op.id, "será ajustado");
   }
+  // Restaura lançamentos apagados por engano: só cria se o id não existir (sem nomes de pessoas no arquivo)
+  for (const op of ops.restaurar || []) {
+    if (await ler(op.id)) { console.log(op.id, "já existe, não restaurado"); continue; }
+    escritas.push({ update: { name: `${RAIZ}/lanc/${op.id}`, fields: Object.fromEntries(Object.entries(op.campos).map(([k, v]) => [k, paraFs(v)])) },
+      currentDocument: { exists: false } }); cont.restaurar = (cont.restaurar || 0) + 1;
+    console.log(op.id, "será restaurado");
+  }
   if (escritas.length) {
     const r = await fetch(`${BASE}${RAIZ}:commit`, { method: "POST", headers: H, body: JSON.stringify({ writes: escritas }) });
     if (!r.ok) throw new Error("gravação recusada: HTTP " + r.status + " " + (await r.text()).slice(0, 300));
   }
-  console.log(`Apagados: ${cont.apagar} · ajustados: ${cont.ajustar} · já não existiam: ${cont.ja} · não conferiram: ${cont.difere}`);
+  console.log(`Apagados: ${cont.apagar} · ajustados: ${cont.ajustar} · restaurados: ${cont.restaurar || 0} · já não existiam: ${cont.ja} · não conferiram: ${cont.difere}`);
 
   // Exportação para diagnóstico: os lançamentos do período saem criptografados (AES-256-GCM, chave
   // protegida com a chave pública de manutencao/chave_publica.pem). Só quem tem a chave privada lê.

@@ -1,0 +1,4 @@
+{
+ "descricao": "Diagnóstico: exporta, criptografados, os lançamentos de 2026 para conferir a diferença de saldo depois da limpeza de novembro. Não altera nada.",
+ "exportar": { "de": "2026-01-01", "ate": "2026-12-31" }
+}

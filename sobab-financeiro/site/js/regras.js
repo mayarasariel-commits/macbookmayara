@@ -57,7 +57,7 @@ function mesmoFavorecido(x, y) {
   const doc = s => (String(s || "").match(/^\s*([\d.\/-]{8,})\s/) || [])[1];
   const dx = doc(x), dy = doc(y);
   if (dx && dy && dx.replace(/\D/g, "") === dy.replace(/\D/g, "")) return true;
-  const letras = s => tokens(s).filter(t => !/^\d+$/.test(t)).join(" ");
+  const letras = s => tokens(String(s || "").replace(PREFIXO_OP, "")).filter(t => !/^\d+$/.test(t)).join(" ");
   const a = letras(x), b = letras(y);
   if (!a || !b) return false;
   if (a === b || nomeBate(x, y) || nomeBate(y, x)) return true;
@@ -74,8 +74,10 @@ function mesmoFavorecido(x, y) {
   const sem = cc.filter(t => !["credito", "debito", "ltda", "pix"].includes(t));
   return sem.length >= 2 && sem.every(t => ll.includes(t));
 }
+// O PDF da Cora às vezes cola o tipo da operação na frente do nome ("Pgto QR Code Pix SAFE2PAY…")
+const PREFIXO_OP = /^(\s*((pgto|pagamento)\s+(qr\s*code\s+)?pix|transf(er[eê]ncia)?\s+pix\s+(enviada|recebida))\s+)+/i;
 function limparNome(raw) {
-  return String(raw || "")
+  return String(raw || "").replace(PREFIXO_OP, "")
     .replace(/\s+(\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}|\d{3}\.\d{3}\.\d{3}-\d{2}|\*{3}\.?\d{3}\.\d{3}-\*{2}|\d{4})\s*$/, "")
     .replace(/\s+/g, " ").trim();
 }

@@ -111,3 +111,8 @@ test("mesmo crédito de cartão com nomes diferentes, sem misturar bandeiras", (
   assert.equal(R.mesmoFavorecido("Crédito - Zoop Tecnologia - VISA", "Crédito - Zoop Tecnologia - MASTERCARD"), false);
   assert.equal(R.mesmoFavorecido("Silva", "Maria Silva"), false);
 });
+
+test("nome sem o tipo da operação colado na frente", () => {
+  assert.equal(R.mesmoFavorecido("Pgto QR Code Pix FORNECEDOR XPTO INTERME …", "FORNECEDOR XPTO INTERMEDIACAO LTDA"), true);
+  assert.equal(R.mesmoFavorecido("Pgto QR Code Pix FORNECEDOR XPTO …", "Pgto QR Code Pix MERCADO ABC …"), false);
+});

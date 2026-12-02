@@ -69,3 +69,7 @@ O projeto padrão já está em `.firebaserc`. Os testes estão descritos no [REA
 4. Registrar um app **Web** e copiar a configuração para `site/js/config.js`; trocar o projeto em `.firebaserc`.
 5. `firebase deploy --only hosting,firestore:rules`.
 6. Primeiro acesso no link novo e **Acessos > Importar backup** com o último backup.
+
+### Correções de dados
+
+Correções em lote no banco (por exemplo, excluir lançamentos repetidos) entram como um arquivo em `sobab-financeiro/manutencao/`. Quando o arquivo chega ao `main`, o workflow `financeiro-sobab-manutencao.yml` aplica a correção com a mesma chave da publicação. O arquivo não leva valores nem nomes: cada lançamento é identificado pelo id e conferido por uma impressão digital da data, do tipo e do valor. Lançamento que não confere fica como está.

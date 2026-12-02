@@ -1,0 +1,57 @@
+name: Financeiro SOBAB · publicar
+
+# Publica o site e as regras de acesso no Firebase quando o código do sistema muda no main.
+# Precisa do segredo FIREBASE_SERVICE_ACCOUNT (chave JSON de uma conta de serviço com papel Administrador do Firebase).
+on:
+  push:
+    branches: [main]
+    paths: ["sobab-financeiro/**", ".github/workflows/financeiro-sobab-publicar.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: financeiro-sobab-publicar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sobab-financeiro
+    steps:
+      - name: Conferir se o segredo existe
+        id: seg
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        working-directory: .
+        run: |
+          if [ -z "$SA" ]; then
+            echo "Sem o segredo FIREBASE_SERVICE_ACCOUNT: nada publicado." >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.seg.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.seg.outputs.ok == 'true'
+        with:
+          node-version: 20
+      - name: Publicar site e regras
+        if: steps.seg.outputs.ok == 'true'
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          umask 077
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@13 deploy --only hosting,firestore:rules --project financeiro-sobab-5b4f6 --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"
+      - name: Conferir o site publicado
+        if: steps.seg.outputs.ok == 'true'
+        run: |
+          curl -fsS https://financeiro-sobab-5b4f6.web.app/js/app.js | cmp -s - site/js/app.js
+          echo "Site publicado: o app.js no ar é igual ao do main." >> "$GITHUB_STEP_SUMMARY"

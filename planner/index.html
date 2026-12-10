@@ -388,7 +388,7 @@ textarea,.addf input,.sg input,.fsel select,.fsel input{background:var(--bg)}
 </div>
 <div class="app">
 <aside class="side">
-  <div class="brand"><i>M</i><span>Planner Mayara</span></div>
+  <button class="brand" id="brandBtn" type="button" title="Fechar o planner e ver a capa" style="background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer"><i>M</i><span>Planner Mayara</span></button>
   <div class="grp">Organiza</div>
   <nav class="nav" id="nav">
     <a href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/></svg>Início</a>
@@ -1143,10 +1143,12 @@ document.addEventListener('click',e=>{
 });
 let prT;document.addEventListener('input',e=>{const el=e.target.closest('[data-pi]');if(!el)return;const k=key(new Date()),it=getPrio(k).map(x=>({...x}));it[+el.dataset.pi].t=el.value;S.prio[k]=it;clearTimeout(prT);prT=setTimeout(()=>savePrio(k,it),600)});
 $('priSug').onclick=()=>{const k=key(new Date()),sg=sugPrio(k),it=getPrio(k).map((x,i)=>({...x,t:x.t||sg[i]||''}));savePrio(k,it);document.activeElement.blur();renderHome()};
-function openCover(){const c=$('cover');if(c.classList.contains('open'))return;c.classList.add('open');try{sessionStorage.setItem('planner-aberto','1')}catch(e){}
+function openCover(){const c=$('cover');if(c.classList.contains('open'))return;c.classList.add('open');if(view()!=='inicio')location.hash='inicio';
   setTimeout(()=>c.classList.add('gone'),1100);setTimeout(()=>{c.hidden=true},2100)}
 $('cvOpen').onclick=openCover;
-(()=>{const h=(location.hash||'').slice(1);if(h&&h!=='inicio'){$('cover').hidden=true}else setTimeout(()=>$('cvOpen').focus(),100)})();
+setTimeout(()=>$('cvOpen').focus(),100);
+function showCover(){const c=$('cover');c.hidden=false;c.classList.add('open','gone');void c.offsetWidth;c.classList.remove('gone');setTimeout(()=>c.classList.remove('open'),60);setTimeout(()=>$('cvOpen').focus(),400)}
+$('brandBtn').onclick=showCover;
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('cover').hidden&&!$('cover').classList.contains('open')&&document.activeElement===document.body)openCover()});
 
 let gt;$('goalI').addEventListener('input',e=>{const sp=spId(cur);S.goals[sp]=e.target.value;$('goalS').textContent='Salvando…';clearTimeout(gt);gt=setTimeout(()=>{persist('g-'+sp,{sp,txt:S.goals[sp]});$('goalS').textContent='Salvo'},600)});

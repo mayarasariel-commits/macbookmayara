@@ -209,6 +209,8 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 .fbar.brkb{background:#a98345}
 .fcs{background:none;border:1px solid var(--line);border-radius:999px;min-height:36px;padding:0 12px;font-size:13px;color:var(--cherry)}
 @media(max-width:980px){.fz{grid-template-columns:minmax(0,1fr)}}
+.when{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.dlg .when input,.dlg .when select{width:auto;min-height:36px;padding:4px 8px;font-size:14px}
 .dtask{margin-top:6px;padding-top:12px;border-top:2px dashed var(--line)}
 .dtask h4{font:600 17px "Playfair Display",serif;margin:0 0 4px}
 @media(max-width:980px){.g2,.sg{grid-template-columns:minmax(0,1fr)}.rit{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -459,7 +461,7 @@ const OV={
 '2027-01-08':{x:[['21h','Prova','rev','21h às 22h']],f:'Alvorada: fluxo de folhas começa hoje'}
 };
 const tnum=t=>{const m=/^(\d+)h(\d*)/.exec(t);if(m)return +m[1]+(+m[2]||0)/60;return t==='Noite'?20.5:-1};
-function dayItems(d){
+function baseDay(d){
   const k=key(d),w=d.getDay(),o=OV[k]||{},wk=w>0&&w<6,off=OFF.includes(k),jan=d.getFullYear()===2027,fer=d>=new Date(2026,11,17);
   const it=[];const p=(t,b,c,s)=>it.push({t,b,c,s:s||''});
   if(wk){
@@ -494,6 +496,14 @@ const TASKS=[
 ];
 const CK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+const fmtH=h=>{const[a,b]=h.split(':').map(Number);return a+'h'+(b?String(b).padStart(2,'0'):'')};
+const addMin=(h,m)=>{const[a,b]=h.split(':').map(Number),t=a*60+b+m;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+const FRCAT={'Alvorada':'alv','Clínica IE':'clin','SOBAB':'sob','AJUBAHIA':'clin','Alvo Atendimento':'clin','Pessoal':'rot','Família':'mae','Estudos':'rev'};
+function dayItems(d){const x=baseDay(d);
+  try{Object.values(S.bl).forEach(b=>{(b.subs||[]).forEach((st,i)=>{if(st.quando!==x.k||!st.hora)return;const id='st#'+b.id+'#'+i;S.done[id]=!!st.ok;
+    x.it.push({t:fmtH(st.hora),b:st.t,c:FRCAT[b.frente]||'rev',s:fmtH(st.hora)+' às '+fmtH(addMin(st.hora,st.dur||30))+' · '+b.titulo,id,step:b.id})})});
+    x.it.sort((a,b)=>tnum(a.t)-tnum(b.t))}catch(e){}
+  return x}
 const CAT={clin:['#5c0a14','#fff','Trabalho'],sob:['#5c0a14','#fff','Trabalho'],alv:['#8a1226','#fff','Alvorada'],rot:['#d8506e','#fff','Pessoal'],mae:['#d8506e','#fff','Pessoal'],fe:['#e2c48f','#3b0a14','Fé e cuidado'],ter:['#e2c48f','#3b0a14','Fé e cuidado'],rev:['#f6e7d8','#5c0a14','Planejamento']};
 const GRP=[['Trabalho','#5c0a14'],['Alvorada','#8a1226'],['Pessoal','#d8506e'],['Fé e cuidado','#d9b97c'],['Planejamento','#e9d2bd']];
 const ROUT=new Set(['Exercício','Devocional','Caminhada moderada','Mãe · agenda fechada','Auditoria Umbler, Clínica IE','Pautas quentes da semana','Bloco 1 · '+B1D,'Bloco 2 · Trabalho','Bloco 2 · Alvorada com prioridade, fluxo de folhas','Criar a lista de demandas da semana à mão']);
@@ -515,7 +525,8 @@ function persist(docId,val){
   try{localStorage.setItem('planner-mayara',JSON.stringify(S))}catch(e){}
   if(db&&uid&&docId)db.collection('data/users/'+uid).doc(docId).set(val).catch(()=>{});
 }
-function toggle(id){S.done[id]=!S.done[id];persist('m-'+id.replace(/[^\w-]/g,'_'),{id,done:S.done[id]});render()}
+function toggle(id){if(id.startsWith('st#')){const[,tid,i]=id.split('#'),b=S.bl[tid];if(b&&b.subs[+i]){b.subs[+i].ok=!b.subs[+i].ok;saveTask(b);render()}return}
+  S.done[id]=!S.done[id];persist('m-'+id.replace(/[^\w-]/g,'_'),{id,done:S.done[id]});render()}
 const dotc=c=>(CAT[c]||CAT.rev)[0];
 function renderHead(){
   const v=view(),d=cur;
@@ -531,10 +542,10 @@ function renderDay(){
   $('dT').textContent=DS[cur.getDay()]+', '+cur.getDate();
   $('dS').textContent=cap(MES[cur.getMonth()])+' '+cur.getFullYear()+' · '+(d.k===tk()?'hoje, ':'')+fase(cur);
   $('flags').innerHTML=d.fl.map(f=>'<span class="flag">'+esc(f)+'</span>').join('');
-  $('dayList').innerHTML=d.it.length?d.it.map(x=>`<li class="it${S.done[x.id]?' done':''}"><span class="tm">${esc(x.t||'·')}</span><button class="ck" data-tg="${esc(x.id)}" aria-label="Marcar ${esc(x.b)}">${CK}</button><div class="tx"><b><i style="background:${dotc(x.c)}"></i>${esc(x.b)}</b>${x.s?'<span>'+esc(x.s)+'</span>':''}</div></li>`).join(''):'<li class="it"><span class="tm">·</span><span></span><div class="tx"><b>Dia livre</b></div></li>';
+  $('dayList').innerHTML=d.it.length?d.it.map(x=>`<li class="it${S.done[x.id]?' done':''}"><span class="tm">${esc(x.t||'·')}</span><button class="ck" data-tg="${esc(x.id)}" aria-label="Marcar ${esc(x.b)}">${CK}</button><div class="tx"><b><i style="background:${dotc(x.c)}"></i>${esc(x.b)}</b>${x.s?'<span'+(x.step?' data-open="'+esc(x.step)+'" style="cursor:pointer;text-decoration:underline dotted"':'')+'>'+esc(x.s)+'</span>':''}</div></li>`).join(''):'<li class="it"><span class="tm">·</span><span></span><div class="tx"><b>Dia livre</b></div></li>';
   const n=d.it.length,f=d.it.filter(x=>S.done[x.id]).length;
   $('rn').textContent=f+'/'+n;$('rp').style.strokeDashoffset=326.7*(1-(n?f/n:0));
-  const steps=[];Object.values(S.bl).forEach(b=>{if(b.status!=='feito')(b.subs||[]).forEach((x,i)=>{if(x.quando===d.k)steps.push({b,x,i})})});
+  const steps=[];Object.values(S.bl).forEach(b=>{if(b.status!=='feito')(b.subs||[]).forEach((x,i)=>{if(x.quando===d.k&&!x.hora)steps.push({b,x,i})})});
   if(steps.length)$('dayList').insertAdjacentHTML('beforeend','<li class="dtask"><h4>Etapas de hoje</h4>'+steps.map(o=>`<div class="it${o.x.ok?' done':''}" style="grid-template-columns:28px minmax(0,1fr)"><button class="ck" data-step="${esc(o.b.id)}" data-i="${o.i}" aria-label="Marcar etapa">${CK}</button><div class="tx"><b>${esc(o.x.t)}</b><span data-open="${esc(o.b.id)}" style="cursor:pointer">${esc(o.b.titulo)}</span></div></div>`).join('')+'</li>');
   const due=Object.values(S.bl).filter(b=>b.prazo===d.k&&b.status!=='feito');
   if(due.length)$('dayList').insertAdjacentHTML('beforeend','<li class="dtask"><h4>Tarefas com prazo hoje</h4>'+due.map(b=>'<div class="blr"><b data-open="'+esc(b.id)+'">'+esc(b.titulo)+'</b><span class="meta"><span class="mo-'+b.prio+'">'+MO[b.prio]+'</span><span>'+ST[b.status]+'</span></span></div>').join('')+'</li>');
@@ -631,7 +642,7 @@ function norm(t,src){
   const pz=/^\d{4}-\d{2}-\d{2}$/.test(t.prazo||'')?t.prazo:'';
   return {id:uidG(),titulo:String(t.titulo||'Tarefa sem título').slice(0,140),historia:String(t.historia||''),frente:fr,prio:pr,pontos:pt,prazo:pz,
     status:t.sprint?'afazer':'backlog',sprint:t.sprint?spId(cur<new Date()?new Date():cur):'',criterios:(t.criterios||[]).map(String).slice(0,5),
-    subs:(t.subtarefas||[]).map(x=>typeof x==='string'?{t:x,quando:'',ok:false}:{t:String(x.t||x.titulo||''),quando:/^\d{4}-\d{2}-\d{2}$/.test(x.quando||'')?x.quando:'',ok:false}).filter(x=>x.t).slice(0,12),area:AREAS.includes(t.area_pmbok)?t.area_pmbok:'Escopo',risco:String(t.risco||''),
+    subs:(t.subtarefas||[]).map(x=>typeof x==='string'?{t:x,quando:'',hora:'',dur:30,ok:false}:{t:String(x.t||x.titulo||''),quando:/^\d{4}-\d{2}-\d{2}$/.test(x.quando||'')?x.quando:'',hora:/^\d{2}:\d{2}$/.test(x.hora||'')?x.hora:'',dur:Math.min(240,Math.max(15,Math.round((+x.duracao_min||30)/15)*15)),ok:false}).filter(x=>x.t).slice(0,12),area:AREAS.includes(t.area_pmbok)?t.area_pmbok:'Escopo',risco:String(t.risco||''),
     partes:String(t.partes_interessadas||''),entrega:String(t.entrega||''),quando:String(t.sugestao_horario||''),origem:src,criado:new Date().toISOString(),feitoEm:''};
 }
 const dm=k=>{const d=fromKey(k);return d.getDate()+'/'+(d.getMonth()+1)};
@@ -639,12 +650,12 @@ function metaHTML(b){return `<div class="meta"><span style="border-color:${FRC[b
 function renderCapC(){const n=Object.values(S.bl).filter(b=>b.status==='backlog').length;$('capC').innerHTML='<span class="chip"><i style="background:var(--cherry)"></i>'+n+' no backlog</span>'}
 function renderProps(){
   $('propA').hidden=!PROPS.length;
-  $('props').innerHTML=PROPS.length?PROPS.map((b,i)=>`<div class="prop">${metaHTML(b)}<h5 data-popen="${i}" style="cursor:pointer">${esc(b.titulo)}</h5>${b.historia?'<p class="small">'+esc(b.historia)+'</p>':''}${b.criterios.length?'<p class="small"><b>Pronto quando:</b> '+b.criterios.map(esc).join(' · ')+'</p>':''}${b.subs.length?'<ol class="small" style="margin:6px 0 0;padding-left:20px">'+b.subs.map(x=>'<li>'+esc(x.t)+(x.quando?' <b style="color:var(--cherry);white-space:nowrap">'+dm(x.quando)+'</b>':'')+'</li>').join('')+'</ol>':''}${b.risco?'<p class="small"><b>Risco:</b> '+esc(b.risco)+'</p>':''}${b.quando?'<p class="small"><b>Sugestão:</b> '+esc(b.quando)+'</p>':''}${ritmo()?'<p class="small"><b>Tempo estimado pelo seu ritmo:</b> '+fmtMin(b.pontos*ritmo())+'</p>':''}<div class="tools" style="margin-top:8px"><span class="small">${b.status==='afazer'?'Entra no sprint desta semana':'Vai para o backlog'}</span><button class="del" data-prm="${i}" style="margin-left:auto">remover</button></div></div>`).join(''):'<p class="small">Nada para revisar agora.</p>';
+  $('props').innerHTML=PROPS.length?PROPS.map((b,i)=>`<div class="prop">${metaHTML(b)}<h5 data-popen="${i}" style="cursor:pointer">${esc(b.titulo)}</h5>${b.historia?'<p class="small">'+esc(b.historia)+'</p>':''}${b.criterios.length?'<p class="small"><b>Pronto quando:</b> '+b.criterios.map(esc).join(' · ')+'</p>':''}${b.subs.length?'<ol class="small" style="margin:6px 0 0;padding-left:20px">'+b.subs.map(x=>'<li>'+esc(x.t)+(x.quando?' <b style="color:var(--cherry);white-space:nowrap">'+DS[fromKey(x.quando).getDay()].slice(0,3)+' '+dm(x.quando)+(x.hora?' '+fmtH(x.hora)+' · '+x.dur+' min':'')+'</b>':'')+'</li>').join('')+'</ol>':''}${b.risco?'<p class="small"><b>Risco:</b> '+esc(b.risco)+'</p>':''}${b.quando?'<p class="small"><b>Sugestão:</b> '+esc(b.quando)+'</p>':''}${ritmo()?'<p class="small"><b>Tempo estimado pelo seu ritmo:</b> '+fmtMin(b.pontos*ritmo())+'</p>':''}<div class="tools" style="margin-top:8px"><span class="small">${b.status==='afazer'?'Entra no sprint desta semana':'Vai para o backlog'}</span><button class="del" data-prm="${i}" style="margin-left:auto">remover</button></div></div>`).join(''):'<p class="small">Nada para revisar agora.</p>';
 }
 function renderThumbs(){$('thumbs').innerHTML=PICS.map((p,i)=>`<span><img src="${p.url}" alt="Foto ${i+1}"><button data-pic="${i}" aria-label="Remover foto">×</button></span>`).join('')}
 function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,url:c.toDataURL('image/jpeg',.6)}):rej(),'image/jpeg',q)};img.onerror=rej;img.src=u})}
 $('fotoI').addEventListener('change',async e=>{for(const f of e.target.files){try{const a=await shrink(f,1280,.8),t=await shrink(f,320,.6);PICS.push({blob:a.blob,url:t.url})}catch(_){}}e.target.value='';renderThumbs();$('capS').textContent=PICS.length+' foto(s) prontas para organizar.'});
-function agendaHint(){let t='';for(let i=0;i<7;i++){const d=add(new Date(),i);if(d<START||d>END)continue;const x=dayItems(d);t+=DS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+(x.fl.length?' ('+x.fl.join(', ')+')':'')+': '+x.it.filter(i=>tnum(i.t)>=0).map(i=>i.t+' '+i.b).join('; ')+'\n'}return t}
+function agendaHint(){let t='';for(let i=0;i<14;i++){const d=add(new Date(),i);if(d<START||d>END)continue;const x=dayItems(d);t+=DS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+(x.fl.length?' ('+x.fl.join(', ')+')':'')+': '+x.it.filter(i=>tnum(i.t)>=0).map(i=>i.t+' '+i.b+(i.s&&/às/.test(i.s)?' ('+i.s.split(' · ')[0]+')':'')).join('; ')+'\n'}return t}
 function ctxHead(){const hoje=new Date(),m=monday(hoje);return `Você é a gestora de projetos da Mayara Ariel, CEO de uma operação de estruturação comercial. Organiza tudo com Scrum e PMBOK.
 Hoje: ${DS[hoje.getDay()]}, ${key(hoje)}. Sprint atual: ${key(m)} a ${key(add(m,6))} (segunda a domingo).
 Frentes possíveis: ${FR.join(', ')}. Alvorada = contabilidade e folhas (fluxo do dia 8 ao 18, só até 17h; os contadores da Alvorada são a equipe dessa frente). Clínica IE = Bárbara, Grazi, auditoria Umbler. SOBAB = execução no Muse da SOBAB. AJUBAHIA = Fidel, proposta de Social Seller. Alvo Atendimento = negócio próprio e infoproduto. Família inclui a filha e a Rebecca.
@@ -654,7 +665,12 @@ ${agendaHint()}
 Como decompor (sempre):
 - Um objetivo = uma tarefa. Se a entrada cita vários grupos de pessoas, itens ou locais para o MESMO objetivo (ex.: presentes para três grupos), mantenha UMA tarefa e crie etapas por grupo. Só separe em tarefas diferentes quando forem objetivos diferentes.
 - Toda tarefa ganha etapas (subtarefas) em ordem lógica de execução: planejar (lista de pessoas, quantidades, orçamento), decidir, executar, finalizar e entregar. Para cada grupo, etapas próprias quando o trabalho difere entre eles.
-- Cada etapa: {"t":"verbo no infinitivo + o quê","quando":"YYYY-MM-DD"}, distribuída entre hoje e o prazo, em dias úteis com folga antes do prazo, evitando dias sem trabalho para etapas de trabalho e respeitando a agenda.
+- Cada etapa: {"t":"verbo no infinitivo + o quê","quando":"YYYY-MM-DD","hora":"HH:MM","duracao_min":30}, distribuída entre hoje e o prazo, com folga antes do prazo.
+- AGENDE cada etapa num horário livre real da agenda acima (ela já inclui etapas agendadas antes; nunca sobreponha nada):
+  trabalho (Alvorada, Clínica IE, SOBAB, AJUBAHIA, Alvo Atendimento) só dentro dos blocos 9h às 11h30 e 13h30 às 18h, Alvorada só até 17h, nunca em dias sem trabalho;
+  pessoal e família fora dos blocos de trabalho: 18h30 às 21h nos dias úteis, ou sábado e domingo de dia, evitando Devocional em Casal sábado 20h às 21h;
+  nunca na pausa mãe (11h30 às 13h30 em dezembro), na terapia de quarta 14h às 15h, no devocional, caminhada ou exercício.
+  Duração realista em múltiplos de 15 minutos (15 a 120). Hora de início em :00, :15, :30 ou :45. Prefira encaixar etapas curtas antes do fim de um bloco.
 - Inferir prazo quando óbvio (Natal = entregas até 23/12, compras online com antecedência de frete).
 - Pontos Fibonacci 1, 2, 3, 5, 8 ou 13 somando o esforço das etapas (1 = até 30 min, 3 = meio bloco, 8 = um dia).
 - historia: "Como ..., quero ..., para ...". criterios: 1 a 3 critérios de aceite. prioridade MoSCoW: must, should, could ou wont.
@@ -662,7 +678,7 @@ Como decompor (sempre):
 - sprint: true se alguma etapa cai nesta semana ou se a prioridade é must.
 - sugestao_horario: em qual bloco da agenda encaixar a primeira etapa.
 Português do Brasil, direto, sem hífen nem travessão nos textos.`}
-const TJSON='{"titulo":"","historia":"","frente":"","prioridade":"","pontos":0,"criterios":[],"subtarefas":[{"t":"","quando":"YYYY-MM-DD"}],"area_pmbok":"","risco":"","partes_interessadas":"","entrega":"","prazo":"YYYY-MM-DD ou null","sprint":false,"sugestao_horario":""}';
+const TJSON='{"titulo":"","historia":"","frente":"","prioridade":"","pontos":0,"criterios":[],"subtarefas":[{"t":"","quando":"YYYY-MM-DD","hora":"HH:MM","duracao_min":30}],"area_pmbok":"","risco":"","partes_interessadas":"","entrega":"","prazo":"YYYY-MM-DD ou null","sprint":false,"sugestao_horario":""}';
 async function askClaude(prompt,imgs){
   const sample=await window.claude?.use?.('sample');if(!sample)return null;
   let im=[];if(imgs&&imgs.length){try{const l=await sample.limits();if(l&&l.images)im=imgs}catch(_){}}
@@ -692,9 +708,11 @@ async function organize(){
   $('orgB').disabled=false;renderProps();
 }
 async function breakdown(b){
-  const prompt=ctxHead()+`
+  const hold=S.bl[b.id];if(hold)delete S.bl[b.id];let head;try{head=ctxHead()}finally{if(hold)S.bl[b.id]=hold}
+  const prompt=head+`
 Analise esta tarefa que já existe e distribua em etapas. Mantenha o objetivo; refine título, pontos, prazo e etapas.
 Tarefa: ${JSON.stringify({titulo:b.titulo,historia:b.historia,frente:b.frente,prazo:b.prazo,etapas_atuais:b.subs.map(x=>x.t)})}
+Ignore os horários desta própria tarefa na agenda acima ao reagendar.
 Responda só com JSON no formato de UMA tarefa: ${TJSON}`;
   const out=await askClaude(prompt);
   if(!out||!out.titulo)return null;
@@ -703,9 +721,9 @@ Responda só com JSON no formato de UMA tarefa: ${TJSON}`;
     subs:n.subs.length?n.subs:b.subs,area:n.area,risco:n.risco||b.risco,partes:n.partes||b.partes,entrega:n.entrega||b.entrega,quando:n.quando||b.quando};
 }
 $('orgB').onclick=organize;
-$('accB').onclick=()=>{PROPS.forEach(saveTask);const n=PROPS.length;PROPS=[];PICS=[];$('capT').value='';renderThumbs();render();renderProps();$('capS').textContent=n+' tarefa(s) adicionadas. Veja no Sprint e no Backlog.'};
+$('accB').onclick=()=>{PROPS.forEach(saveTask);const n=PROPS.length;PROPS=[];PICS=[];$('capT').value='';renderThumbs();render();renderProps();$('capS').textContent=n+' tarefa(s) adicionadas. As etapas com horário já estão no Meu dia e na semana.'};
 $('disB').onclick=()=>{PROPS=[];renderProps()};
-function card(b){const i=COLS.indexOf(b.status);return `<div class="kc" style="--c:${FRC[b.frente]}">${metaHTML(b)}<b data-open="${esc(b.id)}">${esc(b.titulo)}</b>${b.subs.length?'<div class="small">'+b.subs.filter(x=>x.ok).length+'/'+b.subs.length+' subtarefas</div>':''}${b.foto&&/^data:image\//.test(b.foto)?'<img src="'+esc(b.foto)+'" alt="">':''}${tempoTxt(b)?'<div class="small">'+tempoTxt(b)+'</div>':''}<div class="mv"><button data-mv="${esc(b.id)}" data-d="-1" ${i<=0?'disabled':''} aria-label="Voltar">‹</button>${b.status!=='feito'?'<button class="fcs" data-focus="'+esc(b.id)+'">Focar</button>':''}<button data-mv="${esc(b.id)}" data-d="1" ${i>=3?'disabled':''} aria-label="Avançar">›</button></div></div>`}
+function card(b){const i=COLS.indexOf(b.status);return `<div class="kc" style="--c:${FRC[b.frente]}">${metaHTML(b)}<b data-open="${esc(b.id)}">${esc(b.titulo)}</b>${b.subs.length?'<div class="small">'+b.subs.filter(x=>x.ok).length+'/'+b.subs.length+' etapas'+(()=>{const nx=b.subs.filter(x=>!x.ok&&x.quando).sort((p,q)=>(p.quando+(p.hora||'')).localeCompare(q.quando+(q.hora||'')))[0];return nx?' · próxima '+DS[fromKey(nx.quando).getDay()].slice(0,3)+' '+dm(nx.quando)+(nx.hora?' '+fmtH(nx.hora):''):''})()+'</div>':''}${b.foto&&/^data:image\//.test(b.foto)?'<img src="'+esc(b.foto)+'" alt="">':''}${tempoTxt(b)?'<div class="small">'+tempoTxt(b)+'</div>':''}<div class="mv"><button data-mv="${esc(b.id)}" data-d="-1" ${i<=0?'disabled':''} aria-label="Voltar">‹</button>${b.status!=='feito'?'<button class="fcs" data-focus="'+esc(b.id)+'">Focar</button>':''}<button data-mv="${esc(b.id)}" data-d="1" ${i>=3?'disabled':''} aria-label="Avançar">›</button></div></div>`}
 function setStatus(b,st){b.status=st;if(st==='feito'&&!b.feitoEm)b.feitoEm=key(new Date());if(st!=='feito')b.feitoEm='';if(st!=='backlog'&&!b.sprint)b.sprint=spId(cur);if(st==='backlog')b.sprint='';saveTask(b)}
 function renderSprint(){
   const sp=spId(cur),items=Object.values(S.bl).filter(b=>b.sprint===sp&&b.status!=='backlog');
@@ -738,7 +756,7 @@ function openTask(b,isProp,pi){
   <div class="row"><label>Frente<select id="eF">${o(FR,b.frente)}</select></label><label>Prioridade<select id="eP">${o(Object.keys(MO),b.prio,MO)}</select></label><label>Pontos<select id="eS">${o(PTS,b.pontos)}</select></label></div>
   <div class="row"><label>Status<select id="eSt">${o(Object.keys(ST),b.status,ST)}</select></label><label>Prazo<input id="eZ" type="date" value="${esc(b.prazo)}"></label><label>Área PMBOK<select id="eA">${o(AREAS,b.area)}</select></label></div>
   <label>Critérios de aceite, um por linha<textarea id="eC">${esc(b.criterios.join('\n'))}</textarea></label>
-  <div class="tools" style="justify-content:space-between;margin-top:10px"><label style="margin:0">Etapas</label>${isProp?'':'<button class="tbtn" id="eBrk" type="button">Analisar e quebrar em etapas</button>'}</div><div class="small" id="eBrkS"></div><div id="eSub">${b.subs.map((x,i)=>`<div class="it${x.ok?' done':''}" style="grid-template-columns:28px minmax(0,1fr);padding:6px 0"><button class="ck" data-sub="${i}">${CK}</button><div class="tx"><b>${esc(x.t)}</b>${x.quando?'<span>'+DS[fromKey(x.quando).getDay()]+', '+dm(x.quando)+'</span>':''}</div></div>`).join('')}</div>
+  <div class="tools" style="justify-content:space-between;margin-top:10px"><label style="margin:0">Etapas</label>${isProp?'':'<span class="tools"><button class="tbtn" id="eBrk" type="button">Analisar, quebrar e agendar</button><button class="tbtn" id="eCal" type="button">Enviar para Google Agenda</button></span>'}</div><div class="small" id="eBrkS"></div><div id="eSub">${b.subs.map((x,i)=>`<div class="it${x.ok?' done':''}" style="grid-template-columns:28px minmax(0,1fr);padding:6px 0"><button class="ck" data-sub="${i}">${CK}</button><div class="tx"><b>${esc(x.t)}</b><span class="when"><input type="date" data-sd="${i}" value="${esc(x.quando||'')}"><input type="time" step="900" data-sh="${i}" value="${esc(x.hora||'')}"><select data-sm="${i}">${[15,30,45,60,90,120].map(m=>'<option '+(m==(x.dur||30)?'selected':'')+'>'+m+'</option>').join('')}</select><small>min${x.gcal?' · no Google Agenda':''}</small></span></div></div>`).join('')}</div>
   <input id="eNs" placeholder="Nova subtarefa e Enter" style="margin-top:6px">
   <div class="row"><label>Partes interessadas<input id="eI" value="${esc(b.partes)}"></label><label>Entregável<input id="eE" value="${esc(b.entrega)}"></label><label>Risco<input id="eR" value="${esc(b.risco)}"></label></div>
   ${b.quando?'<p class="small"><b>Sugestão de horário:</b> '+esc(b.quando)+'</p>':''}${b.foto&&/^data:image\//.test(b.foto)?'<img src="'+esc(b.foto)+'" alt="" style="max-width:100%;border-radius:10px;margin-top:10px">':''}
@@ -750,11 +768,21 @@ function openTask(b,isProp,pi){
     catch(e){$('eBrkS').textContent='O Claude não respondeu agora. Tente de novo.';$('eBrk').disabled=false}};
   const subs=b.subs.map(x=>({...x}));
   $('eSub').onclick=e=>{const t=e.target.closest('[data-sub]');if(!t)return;const i=+t.dataset.sub;subs[i].ok=!subs[i].ok;t.parentElement.classList.toggle('done',subs[i].ok)};
-  $('eNs').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){e.preventDefault();subs.push({t:e.target.value.trim(),quando:'',ok:false});$('eSub').insertAdjacentHTML('beforeend',`<div class="it" style="grid-template-columns:28px minmax(0,1fr);padding:6px 0"><button class="ck" data-sub="${subs.length-1}">${CK}</button><div class="tx"><b>${esc(e.target.value.trim())}</b></div></div>`);e.target.value=''}};
+  $('eNs').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){e.preventDefault();subs.push({t:e.target.value.trim(),quando:'',hora:'',dur:30,ok:false});$('eSub').insertAdjacentHTML('beforeend',`<div class="it" style="grid-template-columns:28px minmax(0,1fr);padding:6px 0"><button class="ck" data-sub="${subs.length-1}">${CK}</button><div class="tx"><b>${esc(e.target.value.trim())}</b></div></div>`);e.target.value=''}};
   const close=()=>$('ov').classList.remove('on');
   $('eX').onclick=close;
   $('eDel').onclick=()=>{if(isProp){PROPS.splice(pi,1);renderProps()}else{delTask(b.id);render()}close()};
-  $('eOk').onclick=()=>{const n={...b,titulo:$('eT').value.trim()||b.titulo,historia:$('eH').value,frente:$('eF').value,prio:$('eP').value,pontos:+$('eS').value,prazo:$('eZ').value,area:$('eA').value,criterios:$('eC').value.split('\n').map(x=>x.trim()).filter(Boolean),subs,partes:$('eI').value,entrega:$('eE').value,risco:$('eR').value};
+  const readWhen=()=>{document.querySelectorAll('#eSub [data-sd]').forEach(el=>{const i=+el.dataset.sd;if(subs[i])subs[i].quando=el.value});document.querySelectorAll('#eSub [data-sh]').forEach(el=>{const i=+el.dataset.sh;if(subs[i])subs[i].hora=el.value});document.querySelectorAll('#eSub [data-sm]').forEach(el=>{const i=+el.dataset.sm;if(subs[i])subs[i].dur=+el.value})};
+  if($('eCal'))$('eCal').onclick=async()=>{readWhen();const st=$('eBrkS');const todo=subs.filter(x=>x.quando&&x.hora&&!x.gcal&&!x.ok);
+    if(!todo.length){st.textContent='Nenhuma etapa com data e hora pendente de envio.';return}
+    let mcp=null;try{mcp=await window.claude?.use?.('mcp')}catch(e){}
+    if(!mcp){st.textContent='O Google Agenda só funciona com a página aberta no Claude.';return}
+    $('eCal').disabled=true;let ok=0;
+    for(const x of todo){st.textContent='Enviando '+(ok+1)+' de '+todo.length+'…';
+      try{await mcp.callTool('Google Calendar','create_event',{summary:x.t+' · '+b.titulo,startTime:x.quando+'T'+x.hora+':00',endTime:x.quando+'T'+addMin(x.hora,x.dur||30)+':00',description:'Etapa da tarefa "'+b.titulo+'" ('+b.frente+'). Criado pelo Planner Mayara.'});x.gcal=true;ok++}
+      catch(err){const c=err&&err.code;st.textContent=c==='server_not_connected'?'Conecte o Google Agenda em claude.ai, Configurações, Conectores.':c==='needs_reauth'?'Reconecte o Google Agenda em claude.ai, Configurações, Conectores.':(c==='approval_required'||c==='not_in_manifest')?'É preciso permitir o Google Agenda para esta página. Toque de novo e aceite o pedido do Claude.':c==='blocked_by_policy'?'O Google Agenda não está disponível para esta página.':'Não consegui criar um dos eventos agora. Confira sua agenda antes de tentar de novo.';break}}
+    const n={...b,subs};saveTask(n);$('eCal').disabled=false;if(ok===todo.length)st.textContent=ok+' evento(s) criados no seu Google Agenda.';else if(ok)st.textContent+=' '+ok+' já foram criados.'};
+  $('eOk').onclick=()=>{readWhen();const n={...b,titulo:$('eT').value.trim()||b.titulo,historia:$('eH').value,frente:$('eF').value,prio:$('eP').value,pontos:+$('eS').value,prazo:$('eZ').value,area:$('eA').value,criterios:$('eC').value.split('\n').map(x=>x.trim()).filter(Boolean),subs,partes:$('eI').value,entrega:$('eE').value,risco:$('eR').value};
     if(isProp){n.status=$('eSt').value;PROPS[pi]=n;renderProps()}else{setStatus(n,$('eSt').value);render()}close()};
 }
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')$('ov').classList.remove('on')});
@@ -854,7 +882,7 @@ $('addf').addEventListener('submit',async e=>{e.preventDefault();const v=$('newT
   let out=null;try{out=await analyze(v)}catch(_){}
   const l=out&&Array.isArray(out.tarefas)&&out.tarefas.length?out.tarefas.map(t=>norm(t,'texto')):[norm({titulo:v.charAt(0).toUpperCase()+v.slice(1),pontos:2},'texto')];
   l.forEach(saveTask);render();bt.disabled=false;
-  $('addS').textContent=out?(out.resumo?String(out.resumo):'')+' Toque no título para ver as etapas.':'Salvo sem análise. Abra no Claude e use "Analisar e quebrar em etapas" na tarefa.'});
+  $('addS').textContent=out?(out.resumo?String(out.resumo):'')+' As etapas já estão na sua agenda. Toque no título para ajustar ou enviar ao Google Agenda.':'Salvo sem análise. Abra no Claude e use "Analisar e quebrar em etapas" na tarefa.'});
 function dayText(d){const x=dayItems(d);return DS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+(x.fl.length?' ('+x.fl.join(', ')+')':'')+'\n'+x.it.map(i=>'- ['+(S.done[i.id]?'x':' ')+'] '+(i.t?i.t+' ':'')+i.b+(i.s?' ('+i.s+')':'')).join('\n')+(S.notas[x.k]?'\nNotas: '+S.notas[x.k]:'')}
 function fullText(){let t=$('ctx').textContent+'\n\nAGENDA DIA A DIA (x = feito)\n';for(let d=new Date(START);d<=END;d=add(d,1))t+='\n'+dayText(d)+'\n';
   t+='\nSTATUS DAS TAREFAS\n'+TASKS.map(g=>g.g+': '+g.items.map(i=>(S.done['t#'+g.g+'#'+i]?'[x] ':'[ ] ')+i).join('; ')).join('\n');

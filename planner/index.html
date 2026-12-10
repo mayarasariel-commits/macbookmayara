@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planner Mayara</title>
-<meta name="claude:search" content="Planner digital pessoal de dezembro de 2026 e janeiro de 2027, com barra lateral vinho, meu dia, semana em grade de horários, calendário do mês, tarefas, hábitos, ciclos e modo foco com timer pomodoro de 25 e 5 minutos que mede o tempo real das tarefas, caixa de entrada por texto, voz ou foto que o Claude transforma em tarefas, quadro Scrum do sprint com burndown e backlog priorizado. Marque compromissos, escreva notas e acompanhe hábitos. Visual de planner digital de luxo em cereja, vinho, rosa, creme e dourado com títulos serifados.">
+<meta name="claude:search" content="Planner digital pessoal de dezembro de 2026 e janeiro de 2027, com barra lateral vinho, meu dia, semana em grade de horários, calendário do mês, tarefas, hábitos, ciclos e capa que abre como um planner físico, página inicial com saudação, versículo, frase de livro, calendário e prioridades do dia, modo foco com timer pomodoro de 25 e 5 minutos que mede o tempo real das tarefas, caixa de entrada por texto, voz ou foto que o Claude transforma em tarefas, quadro Scrum do sprint com burndown e backlog priorizado. Marque compromissos, escreva notas e acompanhe hábitos. Visual de planner digital de luxo em cereja, vinho, rosa, creme e dourado com títulos serifados.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -295,16 +295,103 @@ textarea,.addf input,.sg input,.fsel select,.fsel input{background:var(--bg)}
 .meta .mo-must{background:var(--dcard);border-color:var(--dcard);color:var(--dink)}
 .meta .mo-should{background:var(--rose);border-color:var(--rose);color:#fff}
 @media(max-width:820px){.side .nav{flex:none}.thm{flex:none;margin:0 0 0 6px;padding:0 12px;white-space:nowrap}}
+
+/* ===== capa e início ===== */
+.cover{position:fixed;inset:0;z-index:60;display:grid;place-items:center;align-content:center;gap:28px;padding:24px;background:radial-gradient(ellipse at 50% 35%,#4a1220 0%,#24070c 60%,#14040a 100%);perspective:2200px;transition:background-color .9s ease,opacity .9s ease .5s}
+.cover.gone{opacity:0;pointer-events:none}
+.book{width:min(400px,78vw);aspect-ratio:3/4.15;position:relative;transform-style:preserve-3d}
+.book .pg{position:absolute;inset:6px 0 6px 10px;border-radius:4px 14px 14px 4px;background:repeating-linear-gradient(180deg,#f7f1ea 0 2px,#ece3da 2px 3px);box-shadow:0 30px 60px #000a}
+.cvf{position:absolute;inset:0;border-radius:6px 16px 16px 6px;transform-origin:left center;transition:transform 1.25s cubic-bezier(.62,.02,.28,1);transform-style:preserve-3d;
+  background:radial-gradient(ellipse at 30% 20%,#6a1a28 0%,transparent 55%),linear-gradient(140deg,#561320,#3b0b13 55%,#2a070d);box-shadow:inset 14px 0 18px -10px #0009,inset -1px 0 0 #ffffff14,0 30px 60px #000c;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#e6b0a8;padding:40px 64px 40px 34px;backface-visibility:hidden}
+.cvf::before{content:"";position:absolute;inset:18px 22px 18px 26px;border:1px solid #e6b0a866;border-radius:4px 10px 10px 4px;box-shadow:inset 0 0 0 4px #3b0b1300,inset 0 0 0 5px #e6b0a833;pointer-events:none}
+.cvf .yr2{font:600 13px "Cormorant Garamond",serif;letter-spacing:.42em;text-transform:uppercase;color:#e6b0a8cc}
+.cvf .pl{font:400 clamp(58px,15vw,86px)/1 "Pinyon Script",cursive;background:linear-gradient(100deg,#c98f86,#f6d3cb 40%,#d89d94 60%,#f3cfc6);-webkit-background-clip:text;background-clip:text;color:transparent;margin:18px 0 6px;padding:0 10px;filter:drop-shadow(0 1px 0 #00000055)}
+.cvf .nm{font:500 17px "Bodoni Moda",serif;letter-spacing:.34em;text-transform:uppercase;color:#f0c7bf}
+.cvf .orn{color:#e6b0a8;margin:14px 0;letter-spacing:.6em;font-size:12px}
+.cvf .tg{font:italic 500 16px "Cormorant Garamond",serif;color:#e6b0a8bb;max-width:260px;text-wrap:balance}
+.book .pg{display:grid;place-items:center;align-content:center;text-align:center;color:#8a5a55;font:italic 500 16px "Cormorant Garamond",serif}
+.book .pg b{display:block;font:400 44px/1.1 "Pinyon Script",cursive;color:#7a1f2b;margin-top:6px}
+.cvf *{backface-visibility:hidden}
+.cvf svg.sprig{position:absolute;width:86px;height:120px;color:#e6b0a8;opacity:.7}
+.cvf svg.s1{left:34px;bottom:30px}.cvf svg.s2{right:30px;top:28px;transform:rotate(180deg)}
+.band2{position:absolute;top:-2px;bottom:-2px;right:26px;width:16px;background:linear-gradient(90deg,#1e0509,#3a0c14 45%,#1e0509);box-shadow:0 0 8px #0008;border-radius:2px;transition:transform .45s ease,opacity .45s ease}
+.cvbtn{background:transparent;border:1px solid #e6b0a8;color:#f6dcd5;border-radius:999px;min-height:50px;padding:0 30px;font:500 15px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;transition:background .3s}
+.cvbtn:hover{background:#e6b0a81f}
+.cvhi{font:italic 500 18px "Cormorant Garamond",serif;color:#e6b0a8cc;margin:0}
+.cover.open .band2{transform:translateX(60px);opacity:0}
+.cover.open .cvf{transform:rotateY(-168deg)}
+.cover.open .cvbtn,.cover.open .cvhi{opacity:0;transition:opacity .3s}
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.hello h2 .sc{font:400 1.05em/.8 "Pinyon Script",cursive;color:var(--gold);margin-left:8px}
+.h3c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:20px;margin-bottom:20px;align-items:stretch}
+.qt{font:500 22px/1.35 "Cormorant Garamond",serif;margin:8px 0 12px}
+.card.dk .qt{font:italic 500 24px/1.35 "Cormorant Garamond",serif;color:#fbeae5}
+.qsrc{font-size:14px;color:var(--soft)}
+.card.dk .qsrc{color:var(--dsoft)}
+.qwhy{font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:12px;color:var(--soft)}
+.badge{display:inline-block;font:600 12px "Cormorant Garamond",serif;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+.lnk{background:none;border:0;color:var(--gold);font-size:14px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.card.dk .lnk{color:#f0c7bf}
+.bcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;margin-top:6px}
+.bcal span{font:600 12.5px "Cormorant Garamond",serif;letter-spacing:.12em;color:var(--soft);padding:4px 0}
+.bcal button{aspect-ratio:1;border:0;background:none;border-radius:50%;font:500 15px "Bodoni Moda",serif;color:var(--ink);padding:0;position:relative;min-height:34px}
+.bcal button:hover{background:var(--blush)}
+.bcal button.o{opacity:.3}
+.bcal button.t{background:var(--btn);color:var(--btnk)}
+.bcal button.f::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--rose)}
+.pri{display:grid;grid-template-columns:34px minmax(0,1fr) 26px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pri:first-of-type{border-top:0}
+.pri .nb{width:32px;height:32px;border-radius:50%;background:var(--blush2);display:grid;place-items:center;font:500 15px "Bodoni Moda",serif;color:var(--cherry)}
+.pri input[type=text]{border:0;border-bottom:1px solid transparent;background:transparent;font-size:16px;min-height:40px;padding:0 2px;width:100%}
+.pri input[type=text]:focus{outline:0;border-bottom-color:var(--gold)}
+.pri.ok input[type=text]{text-decoration:line-through;opacity:.55}
+.pri .ck{width:24px;height:24px}
+.pri.ok .ck{background:var(--cherry);border-color:var(--cherry)}.pri.ok .ck svg{opacity:1}
+.nx{list-style:none;margin:0;padding:0}
+.nx li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.nx li:first-child{border-top:0}
+.nx b{font:500 15px "Bodoni Moda",serif;color:var(--gold);text-align:right;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:20px}
+.tile{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--line);border-radius:14px;padding:18px;min-height:118px;transition:transform .2s,border-color .2s}
+.tile:hover{transform:translateY(-2px);border-color:var(--gold)}
+.tile svg{width:24px;height:24px;color:var(--gold)}
+.tile b{font:600 14px "Cormorant Garamond",serif;letter-spacing:.16em;text-transform:uppercase}
+.tile span{font-size:13.5px;color:var(--soft);line-height:1.35}
+.secT{font:600 15px "Cormorant Garamond",serif;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin:26px 0 0;display:flex;align-items:center;gap:12px}
+.secT::after{content:"";flex:1;height:1px;background:var(--line)}
+@media(max-width:1080px){.h3c{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.h3c .vcard{grid-column:1/-1;order:-1}}
+@media(max-width:640px){.h3c{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.cvf,.band2{transition:none}.cover.open .cvf{transform:none;opacity:0}}
+
 .quote{font:400 26px/1.1 "Pinyon Script",cursive;color:var(--gold);margin-top:14px}
 
 </style>
 </head>
 <body>
+<div class="cover" id="cover" role="dialog" aria-label="Capa do planner">
+  <p class="cvhi" id="cvHi">Boa tarde, Mayara</p>
+  <div class="book">
+    <div class="pg"><div>Este planner pertence a<b>Mayara Ariel</b></div></div>
+    <div class="cvf">
+      <svg class="sprig s1" viewBox="0 0 86 120" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M10 118C30 90 44 60 70 6"/><path d="M22 96c-10-2-16-10-16-18 8 2 15 9 16 18zM30 80c10-4 14-12 13-20-8 4-13 11-13 20zM36 66c-10-3-15-11-14-19 8 3 13 10 14 19zM46 48c9-5 12-13 10-21-8 5-11 13-10 21zM52 36c-9-4-13-12-11-20 8 4 12 12 11 20z"/><circle cx="71" cy="5" r="3"/><circle cx="62" cy="14" r="2"/></svg>
+      <svg class="sprig s2" viewBox="0 0 86 120" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M10 118C30 90 44 60 70 6"/><path d="M22 96c-10-2-16-10-16-18 8 2 15 9 16 18zM30 80c10-4 14-12 13-20-8 4-13 11-13 20zM36 66c-10-3-15-11-14-19 8 3 13 10 14 19zM46 48c9-5 12-13 10-21-8 5-11 13-10 21z"/><circle cx="71" cy="5" r="3"/></svg>
+      <div class="yr2">2026 · 2027</div>
+      <div class="pl">Planner</div>
+      <div class="nm">Mayara Ariel</div>
+      <div class="orn">✦ ✦ ✦</div>
+      <div class="tg">foco, plano e execução, um dia de cada vez</div>
+    </div>
+    <div class="band2"></div>
+  </div>
+  <button class="cvbtn" id="cvOpen" type="button">Abrir planner</button>
+</div>
 <div class="app">
 <aside class="side">
   <div class="brand"><i>M</i><span>Planner Mayara</span></div>
   <div class="grp">Organiza</div>
   <nav class="nav" id="nav">
+    <a href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/></svg>Início</a>
     <a href="#hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Meu dia</a>
     <a href="#semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Minha semana</a>
     <a href="#mes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 14h2M14 14h2M8 18h2"/></svg>Meu mês</a>
@@ -335,6 +422,22 @@ textarea,.addf input,.sg input,.fsel select,.fsel input{background:var(--bg)}
     <div><h1 id="vt">Meu dia</h1><p id="vs">Quinta, 10 de dezembro de 2026</p></div>
     <div class="ctl"><button id="cPrev" aria-label="Anterior">‹</button><button id="cTod">Hoje</button><button id="cNext" aria-label="Próximo">›</button></div>
   </header>
+
+  <section class="view" id="v-inicio">
+    <div class="band hello"><div><h2 id="hiT">Boa tarde,<span class="sc">Mayara</span></h2><div class="yr" id="hiS"></div></div><div class="chips" id="hiC"></div></div>
+    <div class="h3c">
+      <div class="card"><h3>Frase do momento</h3><div id="qBox"></div></div>
+      <div class="card dk vcard"><h3>Versículo do dia</h3><div id="vBox"></div></div>
+      <div class="card"><h3 id="bcT">Calendário</h3><div class="bcal" id="bcal"></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><h3>Prioridades do dia</h3><p class="hint">Três coisas que, feitas, fazem o dia valer.</p><div id="priBox"></div>
+        <div class="tools" style="margin-top:10px"><button class="lnk" id="priSug" type="button">Sugerir pelo meu dia</button></div></div>
+      <div class="card"><h3>Próximos compromissos</h3><ul class="nx" id="nxBox"></ul><div class="tools" style="margin-top:8px"><a class="lnk" href="#hoje">Ver meu dia completo</a></div></div>
+    </div>
+    <div class="secT">Abrir</div>
+    <div class="tiles" id="tiles"></div>
+  </section>
 
   <section class="view" id="v-hoje">
     <div class="band"><div><h2 id="dT">Quinta, 10</h2><div class="yr" id="dS">Dezembro 2026 · semana de aula</div><div id="flags" style="margin-top:10px"></div></div>
@@ -589,14 +692,14 @@ const GRP=[['Trabalho','#4a1418'],['Alvorada','#8c2f3b'],['Pessoal','#b8807b'],[
 const ROUT=new Set(['Exercício','Devocional','Caminhada moderada','Mãe · agenda fechada','Auditoria Umbler, Clínica IE','Pautas quentes da semana','Bloco 1 · '+B1D,'Bloco 2 · Trabalho','Bloco 2 · Alvorada com prioridade, fluxo de folhas','Criar a lista de demandas da semana à mão']);
 const H0=6,H1=22,RH=34;
 const endOf=x=>{const s=tnum(x.t);let m=/às (\d+)h(\d*)/.exec(x.s)||/até as (\d+)h(\d*)/.exec(x.b);return m?(+m[1]+(+m[2]||0)/60):s+.5};
-let S={done:{},notas:{},mine:[],bl:{},goals:{},fs:{},fa:null};
+let S={done:{},notas:{},mine:[],bl:{},goals:{},fs:{},fa:null,prio:{}};
 try{const l=JSON.parse(localStorage.getItem('planner-mayara')||'null');if(l)S=Object.assign(S,l)}catch(e){}
-S.bl=S.bl||{};S.goals=S.goals||{};S.fs=S.fs||{};
+S.bl=S.bl||{};S.goals=S.goals||{};S.prio=S.prio||{};S.fs=S.fs||{};
 let db=null,uid=null;
 const t0=new Date();let cur=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
 if(cur<START)cur=new Date(START);if(cur>END)cur=new Date(END);
 const $=id=>document.getElementById(id);
-const view=()=>{const v=(location.hash||'#hoje').slice(1);return ['hoje','semana','mes','captura','sprint','foco','tarefas','habitos','ciclos','ia'].includes(v)?v:'hoje'};
+const view=()=>{const v=(location.hash||'#inicio').slice(1);return ['inicio','hoje','semana','mes','captura','sprint','foco','tarefas','habitos','ciclos','ia'].includes(v)?v:'inicio'};
 const tk=()=>key(new Date());
 const fase=d=>d.getFullYear()===2027?'janeiro, trabalho reduzido':(d<new Date(2026,11,17)?'semana de aula':'férias da filha');
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -610,8 +713,8 @@ function toggle(id){if(id.startsWith('st#')){const[,tid,i]=id.split('#'),b=S.bl[
 const dotc=c=>(CAT[c]||CAT.rev)[0];
 function renderHead(){
   const v=view(),d=cur;
-  const T={hoje:'Meu dia',semana:'Minha semana',mes:'Meu mês',captura:'Caixa de entrada',foco:'Modo foco',sprint:'Quadro do sprint',tarefas:'Backlog',habitos:'Hábitos',ciclos:'Ciclos',ia:'Usar com IA'};
-  const TT={hoje:['Meu','dia'],semana:['Minha','semana'],mes:['Meu','mês'],captura:['Caixa de','entrada'],sprint:['Quadro do','sprint'],foco:['Modo','foco'],tarefas:['Meu','backlog'],habitos:['Meus','hábitos'],ciclos:['Meus','ciclos'],ia:['Usar com','IA']}[v]||[T[v],''];
+  const T={inicio:'Início',hoje:'Meu dia',semana:'Minha semana',mes:'Meu mês',captura:'Caixa de entrada',foco:'Modo foco',sprint:'Quadro do sprint',tarefas:'Backlog',habitos:'Hábitos',ciclos:'Ciclos',ia:'Usar com IA'};
+  const TT={inicio:['Meu','planner'],hoje:['Meu','dia'],semana:['Minha','semana'],mes:['Meu','mês'],captura:['Caixa de','entrada'],sprint:['Quadro do','sprint'],foco:['Modo','foco'],tarefas:['Meu','backlog'],habitos:['Meus','hábitos'],ciclos:['Meus','ciclos'],ia:['Usar com','IA']}[v]||[T[v],''];
   $('vt').innerHTML='<span>'+esc(TT[0])+'</span><span class="sc">'+esc(TT[1])+'</span>';
   $('vs').textContent=DS[d.getDay()]+', '+d.getDate()+' de '+MES[d.getMonth()]+' de '+d.getFullYear();
   $('cPrev').parentElement.style.visibility=['hoje','semana','mes','habitos','sprint'].includes(v)?'visible':'hidden';
@@ -692,7 +795,7 @@ function renderHabits(){
   $('hb').innerHTML=h;
   $('hC').innerHTML=`<span class="chip"><i style="background:var(--cherry)"></i>${T?Math.round(D/T*100):0}% de constância no mês</span>`;
 }
-function render(){renderHead();renderDay();renderWeek();renderMonth();renderMini();renderTasks();renderHabits();renderSprint();renderBacklog();renderCapC();renderFocusStats();fTick()}
+function render(){renderHome();renderHead();renderDay();renderWeek();renderMonth();renderMini();renderTasks();renderHabits();renderSprint();renderBacklog();renderCapC();renderFocusStats();fTick()}
 function go(d){if(d<START)d=new Date(START);if(d>END)d=new Date(END);cur=d;render()}
 function step(dir){const v=view();
   if(v==='semana')go(add(cur,7*dir));
@@ -948,6 +1051,104 @@ function renderFocusStats(){
 }
 document.addEventListener('click',e=>{const fb=e.target.closest('[data-focus]');if(fb){e.stopPropagation();if(S.fa){location.hash='foco';return}fillTasks(fb.dataset.focus);$('ov').classList.remove('on');location.hash='foco'}},true);
 
+
+const VERS=[
+ ['Confie ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos.','Provérbios 16:3'],
+ ['Ensina-nos a contar os nossos dias para que o nosso coração alcance sabedoria.','Salmos 90:12'],
+ ['Por isso não tema, pois estou com você; não tenha medo, pois sou o seu Deus. Eu o fortalecerei e o ajudarei; eu o segurarei com a minha mão direita vitoriosa.','Isaías 41:10'],
+ ['Os planos bem elaborados levam à fartura; mas o apressado sempre acaba na miséria.','Provérbios 21:5'],
+ ['Tudo o que fizerem, façam de todo o coração, como para o Senhor, e não para os homens.','Colossenses 3:23'],
+ ['Seja forte e corajoso! Não se apavore nem desanime, pois o Senhor, o seu Deus, estará com você por onde você andar.','Josué 1:9'],
+ ['Entregue o seu caminho ao Senhor; confie nele, e ele agirá.','Salmos 37:5'],
+ ['Para tudo há uma ocasião certa; há um tempo certo para cada propósito debaixo do céu.','Eclesiastes 3:1'],
+ ['Está vestida de força e dignidade; sorri diante do futuro.','Provérbios 31:25'],
+ ['Mas aqueles que esperam no Senhor renovam as suas forças. Voam bem alto como águias; correm e não ficam exaustos, andam e não se cansam.','Isaías 40:31'],
+ ['Portanto, não se preocupem com o amanhã, pois o amanhã trará as suas próprias preocupações. Basta a cada dia o seu próprio mal.','Mateus 6:34'],
+ ['Tudo posso naquele que me fortalece.','Filipenses 4:13']
+];
+const VSPEC={'12-24':['Hoje, na cidade de Davi, lhes nasceu o Salvador, que é Cristo, o Senhor.','Lucas 2:11'],'12-25':['Hoje, na cidade de Davi, lhes nasceu o Salvador, que é Cristo, o Senhor.','Lucas 2:11'],
+ '12-31':['Graças ao grande amor do Senhor é que não somos consumidos, pois as suas misericórdias são inesgotáveis. Renovam-se cada manhã; grande é a sua fidelidade!','Lamentações 3:22-23'],
+ '01-01':['Graças ao grande amor do Senhor é que não somos consumidos, pois as suas misericórdias são inesgotáveis. Renovam-se cada manhã; grande é a sua fidelidade!','Lamentações 3:22-23']};
+// q: texto, autor, livro, estante (true = na sua biblioteca, false = próxima leitura), ideia (true = ideia central, não citação literal), porque
+const QS={
+ essencial:{q:'Se você não priorizar a sua vida, alguém vai priorizar por você.',a:'Greg McKeown',l:'Essencialismo',e:true,i:false,w:'Dia com muitas frentes abertas. Escolha o que só você pode fazer e passe o resto para o time.'},
+ unica:{q:'Qual é a única coisa que posso fazer agora que tornará todo o resto mais fácil ou desnecessário?',a:'Gary Keller e Jay Papasan',l:'A Única Coisa',e:false,i:false,w:'Fluxo de folhas da Alvorada até o dia 18: comece pelo que destrava o resto do dia.'},
+ habitos:{q:'Você não sobe ao nível das suas metas. Você cai ao nível dos seus sistemas.',a:'James Clear',l:'Hábitos Atômicos',e:false,i:false,w:'Segunda é dia de planning. Você vende estrutura; este planner é o seu sistema.'},
+ coragem:{q:'Ser livre é aceitar que algumas pessoas vão discordar de você.',a:'Ichiro Kishimi e Fumitake Koga',l:'A Coragem de Não Agradar',e:true,i:true,w:'Posicionamento firme com cliente nem sempre agrada, e tudo bem. Boa terapia hoje.'},
+ pense:{q:'Pense como cientista: trate suas opiniões como hipóteses a testar, não como verdades a defender.',a:'Adam Grant',l:'Pense de Novo',e:true,i:true,w:'Sexta é review: o que a semana mostrou que precisa mudar no seu processo?'},
+ seneca:{q:'Não é que tenhamos pouco tempo; é que desperdiçamos muito.',a:'Sêneca',l:'Sobre a Brevidade da Vida',e:true,i:false,w:'Fim de semana é de quem você ama. O trabalho espera a segunda.'},
+ quatromil:{q:'A vida média tem cerca de quatro mil semanas. Escolher o que deixar de fora é a verdadeira produtividade.',a:'Oliver Burkeman',l:'Quatro Mil Semanas',e:false,i:true,w:'Fim de ano pede presença. Nem tudo precisa caber em dezembro.'},
+ porque:{q:'As pessoas não compram o que você faz; compram o porquê você faz.',a:'Simon Sinek',l:'Comece pelo Porquê',e:true,i:false,w:'O seu infoproduto nasce daqui: estrutura que gera venda, com humanização.'},
+ receita:{q:'Especialize as funções: quem prospecta não fecha, quem fecha não prospecta.',a:'Aaron Ross e Marylou Tyler',l:'Receita Previsível',e:true,i:true,w:'É a base da operação que você monta com SDR, Closer e Social Seller.'},
+ focado:{q:'A capacidade de se concentrar sem distração está ficando rara justamente quando se torna mais valiosa.',a:'Cal Newport',l:'Trabalho Focado',e:false,i:true,w:'Use o modo foco: 25 minutos sem WhatsApp, depois levante da cadeira.'},
+ voss:{q:'Um "não" é o começo da negociação, não o fim dela.',a:'Chris Voss',l:'Negocie Como Se Sua Vida Dependesse Disso',e:true,i:true,w:'Vale para a proposta da AJUBAHIA e para cada fechamento do mês.'},
+ housel:{q:'Riqueza é o que você não vê: é o dinheiro que não foi gasto.',a:'Morgan Housel',l:'A Psicologia Financeira',e:true,i:true,w:'Virada de ano: hora de revisar custos da operação e reserva.'},
+ mindset:{q:'Na mentalidade de crescimento, o desafio é caminho para aprender, não prova do seu valor.',a:'Carol Dweck',l:'Mindset',e:true,i:true,w:'Transição para o infoproduto: cada teste que não deu certo é dado, não fracasso.'}
+};
+const QROT=['porque','receita','mindset','focado','essencial','voss','housel','unica','pense','habitos'];
+let qShift=0,vShift=0;
+function doy(d){return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)}
+function pickQuote(d){
+  const md=pad(d.getMonth()+1)+'-'+pad(d.getDate()),w=d.getDay(),dd=d.getDate();
+  const musts=Object.values(S.bl).filter(b=>b.prio==='must'&&b.status!=='feito').length;
+  let k;
+  if(['12-24','12-25','12-31','01-01'].includes(md))k='quatromil';
+  else if(w===0||w===6)k=w===0?'seneca':'quatromil';
+  else if(w===1)k='habitos';
+  else if(w===3)k='coragem';
+  else if(w===5)k='pense';
+  else if(dd>=8&&dd<=18)k='unica';
+  else if(musts>=3)k='essencial';
+  else k=QROT[doy(d)%QROT.length];
+  if(qShift){const keys=Object.keys(QS);k=keys[(keys.indexOf(k)+qShift)%keys.length]}
+  return QS[k];
+}
+function pickVerse(d){const md=pad(d.getMonth()+1)+'-'+pad(d.getDate());if(VSPEC[md]&&!vShift)return VSPEC[md];return VERS[(doy(d)+vShift)%VERS.length]}
+function greet(){const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
+function sugPrio(k){const d=fromKey(k),out=[];const add1=t=>{if(t&&!out.includes(t)&&out.length<3)out.push(t)};
+  Object.values(S.bl).filter(b=>b.status!=='feito').sort((a,b)=>MOR[a.prio]-MOR[b.prio]).forEach(b=>{(b.subs||[]).forEach(x=>{if(x.quando===k&&!x.ok)add1(x.t)});if(b.prazo===k)add1(b.titulo)});
+  if(d>=START&&d<=END)dayItems(d).it.filter(x=>!ROUT.has(x.b)&&!x.step).forEach(x=>add1(x.b.replace(/^Bloco \d · /,'')));
+  Object.values(S.bl).filter(b=>b.prio==='must'&&b.status!=='feito'&&b.sprint===spId(d)).forEach(b=>add1(b.titulo));
+  return out}
+function getPrio(k){return S.prio[k]||[{t:'',ok:false},{t:'',ok:false},{t:'',ok:false}]}
+function savePrio(k,items){S.prio[k]=items;persist('p-'+k,{k,items})}
+const TILES={inicio:null,hoje:'A agenda de hoje em horários, notas e etapas',semana:'Grade da semana com horas por frente',mes:'Calendário com o que foge da rotina',captura:'Texto, áudio ou foto viram tarefas',sprint:'Quadro Scrum, meta e burndown',foco:'Pomodoro 25 e 5 com tempo real',tarefas:'Backlog priorizado por MoSCoW',habitos:'Constância do mês, dia a dia',ciclos:'Lembretes e fases da rotina',ia:'Leve o planner para outras IAs'};
+function renderHome(){
+  const now=new Date(),tk0=key(now),d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const g=greet();$('hiT').innerHTML=esc(g)+',<span class="sc">Mayara</span>';$('cvHi').textContent=g+', Mayara';
+  const di=d>=START&&d<=END?dayItems(d):{it:[],fl:[]};
+  $('hiS').textContent=DS[d.getDay()]+', '+d.getDate()+' de '+MES[d.getMonth()]+' de '+d.getFullYear()+(d>=START&&d<=END?' · '+fase(d):'');
+  const steps=di.it.filter(x=>x.step).length,open=di.it.filter(x=>!S.done[x.id]).length;
+  $('hiC').innerHTML=(di.fl.map(f=>'<span class="chip"><i style="background:var(--cherry)"></i>'+esc(f)+'</span>').join(''))+'<span class="chip"><i style="background:var(--gold)"></i>'+open+' compromissos em aberto hoje</span>'+(steps?'<span class="chip"><i style="background:var(--rose)"></i>'+steps+' etapas agendadas</span>':'');
+  const q=pickQuote(d);
+  $('qBox').innerHTML=`<p class="qt">${q.i?'':'“'}${esc(q.q)}${q.i?'':'”'}</p><div class="qsrc">${q.i?'Ideia central de ':''}<b>${esc(q.l)}</b>, ${esc(q.a)}<span class="badge">${q.e?'Na sua estante':'Próxima leitura'}</span></div><div class="qwhy">${esc(q.w)}</div><button class="lnk" id="qNext" type="button">Outra frase</button>`;
+  const v=pickVerse(d);
+  $('vBox').innerHTML=`<p class="qt">“${esc(v[0])}”</p><div class="qsrc">${esc(v[1])} · NVI</div><button class="lnk" id="vNext" type="button">Outro versículo</button>`;
+  const y=d.getFullYear(),m=d.getMonth(),s0=monday(new Date(y,m,1));$('bcT').textContent=MES[m]+' '+y;
+  let c=['S','T','Q','Q','S','S','D'].map(x=>'<span>'+x+'</span>').join('');
+  for(let i=0;i<42;i++){const dd=add(s0,i);if(i>=35&&dd.getMonth()!==m)break;const k=key(dd),inr=dd>=START&&dd<=END;
+    const hasF=inr&&(OFF.includes(k)||Object.values(S.bl).some(b=>b.prazo===k||(b.subs||[]).some(x=>x.quando===k)));
+    c+=`<button data-k="${k}" class="${dd.getMonth()!==m?'o':''}${k===tk0?' t':''}${hasF?' f':''}" ${inr?'':'disabled'} aria-label="${dd.getDate()} de ${MES[dd.getMonth()]}">${dd.getDate()}</button>`}
+  $('bcal').innerHTML=c;
+  const pr=getPrio(tk0),sug=sugPrio(tk0);
+  if(!$('priBox').contains(document.activeElement))$('priBox').innerHTML=pr.map((x,i)=>`<div class="pri${x.ok?' ok':''}"><span class="nb">${i+1}</span><input type="text" data-pi="${i}" value="${esc(x.t)}" placeholder="${esc(sug[i]||'Escreva uma prioridade')}" autocomplete="off"><button class="ck" data-pk="${i}" aria-label="Marcar prioridade ${i+1}">${CK}</button></div>`).join('');
+  const nowH=now.getHours()+now.getMinutes()/60,nx=di.it.filter(x=>tnum(x.t)>=0&&endOf(x)>nowH&&!S.done[x.id]).slice(0,5);
+  $('nxBox').innerHTML=nx.length?nx.map(x=>`<li><b>${esc(x.t)}</b><span>${esc(x.b)}</span></li>`).join(''):'<li><b>·</b><span>Nada mais na agenda de hoje. Descanse ou adiante uma etapa.</span></li>';
+  $('tiles').innerHTML=[...document.querySelectorAll('#nav a')].filter(a=>a.getAttribute('href')!=='#inicio').map(a=>{const h=a.getAttribute('href').slice(1);return `<a class="tile" href="#${h}">${a.querySelector('svg').outerHTML}<b>${esc(a.textContent.trim())}</b><span>${esc(TILES[h]||'')}</span></a>`}).join('');
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='qNext'){qShift++;renderHome();return}
+  if(e.target.id==='vNext'){vShift++;renderHome();return}
+  const pk=e.target.closest('[data-pk]');if(pk){const k=key(new Date()),it=getPrio(k).map(x=>({...x})),i=+pk.dataset.pk;if(!it[i].t){const ph=pk.parentElement.querySelector('input').placeholder;if(ph&&ph!=='Escreva uma prioridade')it[i].t=ph}it[i].ok=!it[i].ok;savePrio(k,it);document.activeElement.blur();renderHome()}
+});
+let prT;document.addEventListener('input',e=>{const el=e.target.closest('[data-pi]');if(!el)return;const k=key(new Date()),it=getPrio(k).map(x=>({...x}));it[+el.dataset.pi].t=el.value;S.prio[k]=it;clearTimeout(prT);prT=setTimeout(()=>savePrio(k,it),600)});
+$('priSug').onclick=()=>{const k=key(new Date()),sg=sugPrio(k),it=getPrio(k).map((x,i)=>({...x,t:x.t||sg[i]||''}));savePrio(k,it);document.activeElement.blur();renderHome()};
+function openCover(){const c=$('cover');if(c.classList.contains('open'))return;c.classList.add('open');try{sessionStorage.setItem('planner-aberto','1')}catch(e){}
+  setTimeout(()=>c.classList.add('gone'),1100);setTimeout(()=>{c.hidden=true},2100)}
+$('cvOpen').onclick=openCover;
+(()=>{const h=(location.hash||'').slice(1);if(h&&h!=='inicio'){$('cover').hidden=true}else setTimeout(()=>$('cvOpen').focus(),100)})();
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('cover').hidden&&!$('cover').classList.contains('open')&&document.activeElement===document.body)openCover()});
+
 let gt;$('goalI').addEventListener('input',e=>{const sp=spId(cur);S.goals[sp]=e.target.value;$('goalS').textContent='Salvando…';clearTimeout(gt);gt=setTimeout(()=>{persist('g-'+sp,{sp,txt:S.goals[sp]});$('goalS').textContent='Salvo'},600)});
 $('fab').onclick=()=>{location.hash='captura';setTimeout(()=>$('capT').focus(),50)};
 let dict=null,listening=false,base='';
@@ -967,7 +1168,7 @@ $('addf').addEventListener('submit',async e=>{e.preventDefault();const v=$('newT
 function dayText(d){const x=dayItems(d);return DS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+(x.fl.length?' ('+x.fl.join(', ')+')':'')+'\n'+x.it.map(i=>'- ['+(S.done[i.id]?'x':' ')+'] '+(i.t?i.t+' ':'')+i.b+(i.s?' ('+i.s+')':'')).join('\n')+(S.notas[x.k]?'\nNotas: '+S.notas[x.k]:'')}
 function fullText(){let t=$('ctx').textContent+'\n\nAGENDA DIA A DIA (x = feito)\n';for(let d=new Date(START);d<=END;d=add(d,1))t+='\n'+dayText(d)+'\n';
   t+='\nSTATUS DAS TAREFAS\n'+TASKS.map(g=>g.g+': '+g.items.map(i=>(S.done['t#'+g.g+'#'+i]?'[x] ':'[ ] ')+i).join('; ')).join('\n');
-  t+='\n\nBACKLOG SCRUM (status · prioridade · pontos · prazo)\n'+Object.values(S.bl).map(b=>'- '+b.titulo+' | '+b.frente+' | '+ST[b.status]+' | '+MO[b.prio]+' | '+b.pontos+' pts'+(b.prazo?' | prazo '+b.prazo:'')+(b.area?' | PMBOK '+b.area:'')+(b.focoMin?' | foco real '+fmtMin(b.focoMin):'')).join('\n');
+  t+='\n\nPRIORIDADES DE HOJE: '+getPrio(key(new Date())).map((x,i)=>(i+1)+'. '+(x.ok?'[x] ':'[ ] ')+(x.t||'(vazia)')).join(' ')+'\n';t+='\n\nBACKLOG SCRUM (status · prioridade · pontos · prazo)\n'+Object.values(S.bl).map(b=>'- '+b.titulo+' | '+b.frente+' | '+ST[b.status]+' | '+MO[b.prio]+' | '+b.pontos+' pts'+(b.prazo?' | prazo '+b.prazo:'')+(b.area?' | PMBOK '+b.area:'')+(b.focoMin?' | foco real '+fmtMin(b.focoMin):'')).join('\n');
   t+='\n\nFOCO (pomodoro 25/5): '+(ritmo()?'ritmo de '+fmtMin(ritmo())+' por ponto':'sem ritmo ainda')+'\n'+Object.values(S.fs).sort((a,b)=>b.ini-a.ini).slice(0,20).map(f=>'- '+new Date(f.ini).toLocaleDateString('pt-BR')+' '+f.titulo+': '+f.min+' min de foco, '+f.ciclos+' ciclos'+(f.concluiu?' (concluída)':'')).join('\n');
   if(S.mine.length)t+='\nMinhas tarefas: '+S.mine.map(m=>(S.done[m.id]?'[x] ':'[ ] ')+m.txt).join('; ');
   return 'Você é minha assistente de planejamento. Use este planner como contexto e me ajude a priorizar e organizar a agenda.\n\n'+t}
@@ -982,7 +1183,7 @@ render();
   const c=window.claude;if(!c||!c.use)return;
   const u=await c.use('user');db=await c.use('db');if(!db||!u)return;uid=await u.id();if(!uid)return;
   db.collection('data/users/'+uid).onSnapshot(sn=>{sn.docs.forEach(x=>{const v=x.data(),id=x.id;
-    if(id.startsWith('k-')){S.bl[v.id]=v}else if(id.startsWith('f-'))S.fs[v.id]=v;else if(id==='fa'){S.fa=v.on?v:null}else if(id.startsWith('g-'))S.goals[v.sp]=v.txt;else if(id.startsWith('m-'))S.done[v.id]=v.done;else if(id.startsWith('n-'))S.notas[v.k]=v.txt;else if(id==='mine')S.mine=v.list||[]});render()},()=>{});
+    if(id.startsWith('k-')){S.bl[v.id]=v}else if(id.startsWith('f-'))S.fs[v.id]=v;else if(id==='fa'){S.fa=v.on?v:null}else if(id.startsWith('g-'))S.goals[v.sp]=v.txt;else if(id.startsWith('p-'))S.prio[v.k]=v.items;else if(id.startsWith('m-'))S.done[v.id]=v.done;else if(id.startsWith('n-'))S.notas[v.k]=v.txt;else if(id==='mine')S.mine=v.list||[]});render()},()=>{});
 }catch(e){}})();
 }
 </script>

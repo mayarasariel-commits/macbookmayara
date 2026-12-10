@@ -294,6 +294,8 @@ textarea,.addf input,.sg input,.fsel select,.fsel input{background:var(--bg)}
 .dot{border-color:var(--gold)}
 .meta .mo-must{background:var(--dcard);border-color:var(--dcard);color:var(--dink)}
 .meta .mo-should{background:var(--rose);border-color:var(--rose);color:#fff}
+.mhr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fch{display:inline-flex;align-items:center;gap:8px;background:var(--btn);color:var(--btnk);border:1px solid var(--btn);border-radius:999px;min-height:42px;padding:0 18px;font:500 13px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase}.fch:hover{opacity:.88}.fch svg{width:18px;height:18px}
 @media(max-width:820px){.side .nav{flex:none}.thm{flex:none;margin:0 0 0 6px;padding:0 12px;white-space:nowrap}}
 
 /* ===== capa e início ===== */
@@ -420,7 +422,7 @@ textarea,.addf input,.sg input,.fsel select,.fsel input{background:var(--bg)}
 <div class="main">
   <header class="mh">
     <div><h1 id="vt">Meu dia</h1><p id="vs">Quinta, 10 de dezembro de 2026</p></div>
-    <div class="ctl"><button id="cPrev" aria-label="Anterior">‹</button><button id="cTod">Hoje</button><button id="cNext" aria-label="Próximo">›</button></div>
+    <div class="mhr"><div class="ctl"><button id="cPrev" aria-label="Anterior">‹</button><button id="cTod">Hoje</button><button id="cNext" aria-label="Próximo">›</button></div><button class="fch" id="fchBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/><path d="M15 4v6l-2-1.4L11 10V4"/></svg>Fechar planner</button></div>
   </header>
 
   <section class="view" id="v-inicio">
@@ -1148,7 +1150,7 @@ function openCover(){const c=$('cover');if(c.classList.contains('open'))return;c
 $('cvOpen').onclick=openCover;
 setTimeout(()=>$('cvOpen').focus(),100);
 function showCover(){const c=$('cover');c.hidden=false;c.classList.add('open','gone');void c.offsetWidth;c.classList.remove('gone');setTimeout(()=>c.classList.remove('open'),60);setTimeout(()=>$('cvOpen').focus(),400)}
-$('brandBtn').onclick=showCover;
+$('brandBtn').onclick=showCover;$('fchBtn').onclick=showCover;
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('cover').hidden&&!$('cover').classList.contains('open')&&document.activeElement===document.body)openCover()});
 
 let gt;$('goalI').addEventListener('input',e=>{const sp=spId(cur);S.goals[sp]=e.target.value;$('goalS').textContent='Salvando…';clearTimeout(gt);gt=setTimeout(()=>{persist('g-'+sp,{sp,txt:S.goals[sp]});$('goalS').textContent='Salvo'},600)});

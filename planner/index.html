@@ -6,13 +6,13 @@
 <title>Planner Mayara</title>
 <meta name="claude:search" content="Planner digital pessoal de dezembro de 2026 e janeiro de 2027, com barra lateral vinho, meu dia, semana em grade de horários, calendário do mês, tarefas, hábitos, ciclos e modo foco com timer pomodoro de 25 e 5 minutos que mede o tempo real das tarefas, caixa de entrada por texto, voz ou foto que o Claude transforma em tarefas, quadro Scrum do sprint com burndown e backlog priorizado. Marque compromissos, escreva notas e acompanhe hábitos. Visual de planner digital de luxo em cereja, vinho, rosa, creme e dourado com títulos serifados.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, chique e calmo, planner digital de luxo
-   IDEA um app de planner em couro cereja: barra lateral vinho, páginas creme listradas de rosa
+/* VOICE everyday, chique, clean e moderno, papelaria de luxo
+   IDEA um planner impresso premium: molduras de linha dupla, rótulos espaçados, assinatura cursiva
    PICTURE a página aberta: dia em horários pendurados, semana em grade de blocos, mês com etiquetas
-   COLOUR creme #F6E7D8, vinho #5C0A14, cereja #8A1226, rosa #D8506E, dourado #B8935A
-   TYPE Playfair Display + Jost
+   COLOUR dia: papel greige, cartões vinho e rosé; noite: vinho profundo com linhas rosé gold
+   TYPE Bodoni Moda + Pinyon Script + Cormorant Garamond + Jost
    LAYOUT barra lateral fixa à esquerda e página à direita; no celular a barra vira faixa de menu no topo */
 :root{color-scheme:light dark;
 --bg:light-dark(#fbf4ee,#1a080d);--paper:light-dark(#ffffff,#260d14);--ink:light-dark(#3b0a14,#f7e8e2);--soft:light-dark(#86565f,#d4b2b8);
@@ -23,21 +23,21 @@
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;margin:0}
+h1,h2,h3{font-family:"Bodoni Moda",Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;margin:0}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100%}
 .side{background:var(--wine);color:#f3dcdc;padding:26px 18px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:18px}
-.brand{display:flex;align-items:center;gap:10px;font:italic 500 22px "Playfair Display",serif;color:#fff3ee}
-.brand i{width:30px;height:30px;border:1px solid #e9cf9c;border-radius:50%;display:grid;place-items:center;font:500 14px "Playfair Display",serif;color:#e9cf9c;font-style:normal;flex:none}
+.brand{display:flex;align-items:center;gap:10px;font:italic 500 22px "Bodoni Moda",serif;color:#fff3ee}
+.brand i{width:30px;height:30px;border:1px solid #e9cf9c;border-radius:50%;display:grid;place-items:center;font:500 14px "Bodoni Moda",serif;color:#e9cf9c;font-style:normal;flex:none}
 .grp{font-size:13px;color:#e7a9b5;margin:6px 10px 4px}
 .nav a{display:flex;align-items:center;gap:10px;color:#f3dcdc;text-decoration:none;padding:9px 10px;border-radius:9px;font-size:15px;min-height:40px}
 .nav a svg{width:17px;height:17px;flex:none;opacity:.85}
 .nav a:hover{background:#ffffff12}
 .nav a.on{background:#ffffff22;color:#fff}
 .mini{background:#ffffff0d;border-radius:12px;padding:12px}
-.mini b{font:500 15px "Playfair Display",serif;color:#fff3ee;text-transform:capitalize}
+.mini b{font:500 15px "Bodoni Moda",serif;color:#fff3ee;text-transform:capitalize}
 .mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:8px;font-size:12px;text-align:center}
 .mcal span{color:#e7a9b5}
 .mcal button{background:none;border:0;color:#f3dcdc;border-radius:50%;aspect-ratio:1;padding:0;font-size:12px}
@@ -70,13 +70,13 @@ button{cursor:pointer}
 .stack>*+*{margin-top:20px}
 .ring{width:96px;height:96px;position:relative;flex:none}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:600 22px "Playfair Display",serif;color:var(--cherry);line-height:1}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:600 22px "Bodoni Moda",serif;color:var(--cherry);line-height:1}
 .ring small{display:block;font:400 12px Jost;color:var(--soft);margin-top:3px}
 .flag{display:inline-block;background:var(--wine);color:#fff3ee;border-radius:999px;padding:5px 12px;font-size:14px;margin:0 6px 6px 0}
 .list{list-style:none;margin:0;padding:0}
 .it{display:grid;grid-template-columns:5em 28px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
 .it:first-child{border-top:0}
-.tm{font:600 17px "Playfair Display",serif;color:var(--gold);text-align:right;white-space:nowrap}
+.tm{font:600 17px "Bodoni Moda",serif;color:var(--gold);text-align:right;white-space:nowrap}
 .ck{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--rose);background:transparent;display:grid;place-items:center;padding:0}
 .ck svg{width:14px;height:14px;opacity:0}
 .it.done .ck{background:var(--cherry);border-color:var(--cherry)}
@@ -94,7 +94,7 @@ textarea{width:100%;min-height:170px;border:1px solid var(--line);background:var
 .scroll{overflow-x:auto}
 .wg{display:grid;grid-template-columns:52px repeat(7,minmax(100px,1fr));min-width:780px;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .wh{padding:10px 6px;text-align:center;border-bottom:1px solid var(--line);font-size:13px;color:var(--soft);background:var(--paper)}
-.wh b{display:inline-block;font:600 17px "Playfair Display",serif;color:var(--ink);padding:2px 10px;border-radius:999px;margin-top:2px}
+.wh b{display:inline-block;font:600 17px "Bodoni Moda",serif;color:var(--ink);padding:2px 10px;border-radius:999px;margin-top:2px}
 .wh.tdy b{background:var(--wine);color:#fff3ee}
 .wh button{background:none;border:0;padding:0;width:100%}
 .ad{grid-column:span 1;border-bottom:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:3px;min-height:30px}
@@ -113,12 +113,12 @@ textarea{width:100%;min-height:170px;border:1px solid var(--line);background:var
 .cd{border:0;border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--paper);min-height:112px;padding:8px;text-align:left;display:flex;flex-direction:column;gap:4px;align-items:stretch}
 .cd:nth-child(7n+1){border-left:0}
 .cd:hover{background:var(--blush)}
-.cd .n{font:600 16px "Playfair Display",serif}
+.cd .n{font:600 16px "Bodoni Moda",serif}
 .cd.o{opacity:.35}
 .cd.tdy .n{background:var(--wine);color:#fff3ee;border-radius:999px;align-self:flex-start;padding:0 9px}
 .cd.offd{background:var(--blush)}
 .more{font-size:12px;color:var(--soft)}
-.tasks h4{font:600 19px "Playfair Display",serif;margin:20px 0 4px}
+.tasks h4{font:600 19px "Bodoni Moda",serif;margin:20px 0 4px}
 .tasks h4:first-of-type{margin-top:0}
 .addf{display:flex;gap:8px;flex-wrap:wrap}
 .addf input{flex:1 1 200px;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;font-size:16px}
@@ -148,7 +148,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 .status{font-size:14px;color:var(--soft);min-height:1.3em}
 .prop{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
 .prop+.prop{margin-top:10px}
-.prop h5{font:600 18px "Playfair Display",serif;margin:6px 0 4px}
+.prop h5{font:600 18px "Bodoni Moda",serif;margin:6px 0 4px}
 .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
 .meta span{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
 .meta .mo-must{background:var(--wine);color:#fff3ee;border-color:var(--wine)}
@@ -156,7 +156,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 .small{font-size:14px;color:var(--soft);margin:4px 0 0}
 .board{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;min-width:920px}
 .colb{background:var(--blush);border-radius:16px;padding:10px;min-height:260px}
-.colb h4{font:600 18px "Playfair Display",serif;margin:4px 6px 10px;display:flex;justify-content:space-between}
+.colb h4{font:600 18px "Bodoni Moda",serif;margin:4px 6px 10px;display:flex;justify-content:space-between}
 .colb h4 small{font:400 13px Jost;color:var(--soft)}
 .kc{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;border-left:4px solid var(--c,#5c0a14)}
 .kc b{display:block;font-weight:500;line-height:1.3;margin:4px 0 6px;cursor:pointer}
@@ -169,7 +169,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 .bd svg{position:absolute;inset:0;width:100%;height:100%}
 .rit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
 .rit div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px}
-.rit b{display:block;font:600 16px "Playfair Display",serif;color:var(--cherry)}
+.rit b{display:block;font:600 16px "Bodoni Moda",serif;color:var(--cherry)}
 .blr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .blr:first-child{border-top:0}
 .blr b{font-weight:500;cursor:pointer}
@@ -190,9 +190,9 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 .tring{position:relative;width:min(320px,80vw);aspect-ratio:1}
 .tring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .tring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
-.tring .tt{font:600 clamp(52px,9vw,76px)/1 "Playfair Display",serif;color:var(--cherry);font-variant-numeric:tabular-nums}
+.tring .tt{font:600 clamp(52px,9vw,76px)/1 "Bodoni Moda",serif;color:var(--cherry);font-variant-numeric:tabular-nums}
 .tring .ph{font-size:15px;color:var(--soft);margin-top:8px}
-.tring .tk{font:italic 500 17px "Playfair Display",serif;margin-top:6px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tring .tk{font:italic 500 17px "Bodoni Moda",serif;margin-top:6px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cyd{display:flex;gap:8px}.cyd i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--cherry)}.cyd i.on{background:var(--cherry)}
 .fsel{display:grid;gap:10px;width:100%;max-width:420px}
 .fsel select,.fsel input{width:100%;min-height:48px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;font-size:16px;color:var(--ink)}
@@ -200,10 +200,10 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 .brk ul{margin:6px 0 0;padding-left:18px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .kpis div{background:var(--bg);border-radius:12px;padding:12px}
-.kpis b{display:block;font:600 22px "Playfair Display",serif;color:var(--cherry);white-space:nowrap}
+.kpis b{display:block;font:600 22px "Bodoni Moda",serif;color:var(--cherry);white-space:nowrap}
 .kpis span{font-size:13px;color:var(--soft)}
 .fbar{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:11;background:var(--wine);color:#fff3ee;border-radius:999px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 26px #5c0a1455;max-width:calc(100vw - 120px)}
-.fbar b{font:600 20px "Playfair Display",serif;font-variant-numeric:tabular-nums}
+.fbar b{font:600 20px "Bodoni Moda",serif;font-variant-numeric:tabular-nums}
 .fbar span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbar a{background:#f6e7d8;color:#5c0a14;border-radius:999px;padding:8px 14px;text-decoration:none;font-size:14px;white-space:nowrap}
 .fbar.brkb{background:#a98345}
@@ -212,12 +212,91 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 .when{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
 .dlg .when input,.dlg .when select{width:auto;min-height:36px;padding:4px 8px;font-size:14px}
 .dtask{margin-top:6px;padding-top:12px;border-top:2px dashed var(--line)}
-.dtask h4{font:600 17px "Playfair Display",serif;margin:0 0 4px}
+.dtask h4{font:600 17px "Bodoni Moda",serif;margin:0 0 4px}
 @media(max-width:980px){.g2,.sg{grid-template-columns:minmax(0,1fr)}.rit{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.dlg .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:820px){.app{display:block}.side{position:sticky;top:0;z-index:5;height:auto;padding:10px 12px;gap:6px;flex-direction:row;align-items:center;overflow-x:auto}.brand span,.grp,.mini,.lg{display:none}.nav{display:flex;gap:2px}.nav a{white-space:nowrap;padding:8px 10px;font-size:14px}.nav a svg{display:none}.nav a{flex:none}.brand{flex:none}.cd{min-height:84px;padding:5px}.cd .pl{font-size:11px;padding:1px 4px}}
 @media(max-width:600px){.it{grid-template-columns:4.2em 28px minmax(0,1fr);gap:9px}.cd .pl span{display:none}.band h2{font-size:34px}#v-hoje .band{flex-wrap:nowrap}.ring{width:78px;height:78px}.ring b{font-size:18px}}
 @media(prefers-reduced-motion:no-preference){.ring circle.p{transition:stroke-dashoffset .6s ease}}
+/* ===== tema chique: dia papel greige, noite vinho ===== */
+:root{--bg:light-dark(#ece6df,#24080e);--paper:light-dark(#f7f3ee,#320e17);--ink:light-dark(#3a1216,#f3e2dc);--soft:light-dark(#86686a,#c9a5a0);
+--wine:#3b0b13;--cherry:light-dark(#7a2430,#e6b0a8);--rose:light-dark(#b06f6c,#d89a93);--cream:light-dark(#e4d6d0,#4a1a24);--gold:light-dark(#a8766d,#e6b0a8);
+--blush:light-dark(#e7dad5,#3c111b);--blush2:light-dark(#dfd0ca,#461621);--line:light-dark(#d8cbc3,#5f2631);--dcard:light-dark(#4a1418,#4b1520);--dink:#f4e4de;--dsoft:#d6b0aa;--btn:light-dark(#4a1418,#e6b0a8);--btnk:light-dark(#f7efe9,#2a0a10)}
+body{font-weight:400;letter-spacing:.005em}
+.side{background:#3b0b13;border-right:1px solid #6b2832}
+.brand{gap:12px}
+.brand i{border-color:#e6b0a8;color:#e6b0a8;font-family:"Bodoni Moda",serif}
+.brand span{font:400 30px/1 "Pinyon Script",cursive;color:#f0c7bf}
+.grp{font:600 12.5px "Cormorant Garamond",serif;letter-spacing:.2em;text-transform:uppercase;color:#d39a93;margin-top:12px}
+.nav a{color:#efd9d4;font-weight:300}
+.nav a:hover{background:#ffffff0d}
+.nav a.on{background:#ffffff10;color:#fff;box-shadow:inset 2px 0 0 #e6b0a8;border-radius:0 10px 10px 0;font-weight:400}
+.mini{background:transparent;border:1px solid #6b2832}
+.mini b{font-family:"Bodoni Moda",serif;font-weight:500}
+.mcal button.cur{background:#e6b0a8;color:#3b0b13}
+.mcal button.tdy{outline-color:#e6b0a8}
+.thm{margin:4px 6px 0;background:transparent;border:1px solid #6b2832;color:#efd9d4;border-radius:999px;min-height:40px;font-size:14px}
+.thm:hover{border-color:#e6b0a8}
+.mh{border-bottom:1px solid var(--line);padding-bottom:14px}
+.mh h1{font:500 28px/1 "Bodoni Moda",serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+.mh h1 .sc{font:400 36px/.8 "Pinyon Script",cursive;text-transform:none;letter-spacing:0;color:var(--gold);margin-left:2px}
+.mh p{font:italic 500 16px "Cormorant Garamond",serif;letter-spacing:.02em;margin-top:6px}
+.ctl button{background:transparent;border-color:var(--line)}
+.ctl #cTod{background:var(--btn);color:var(--btnk);border-color:var(--btn)}
+.band{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px var(--line);margin-top:18px;padding:26px clamp(18px,3vw,34px)}
+.band h2{font:500 clamp(34px,5vw,54px)/1.02 "Bodoni Moda",serif;color:var(--ink);letter-spacing:-.01em}
+.band .yr{font:italic 500 17px "Cormorant Garamond",serif;color:var(--soft)}
+.card{border:1px solid var(--line);box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px var(--line);border-radius:14px}
+.card h3,.tasks h4{font:600 15px/1.3 "Cormorant Garamond",serif;text-transform:uppercase;letter-spacing:.18em;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.card h3::after{content:"✦";font-size:11px;color:var(--gold);letter-spacing:0}
+.card.dk{background:var(--dcard);color:var(--dink);border-color:var(--dcard);box-shadow:inset 0 0 0 5px var(--dcard),inset 0 0 0 6px #ffffff2e}
+.card.dk .hint,.card.dk .small{color:var(--dsoft)}
+.card.dk .cyc li{border-color:#ffffff22}
+.card.dk .cyc li b{color:#f0c7bf}
+.card.dk h3::after{color:#f0c7bf}
+.hint{font-size:14px}
+.chip{background:var(--paper);border:1px solid var(--line)}
+.flag{background:var(--dcard);color:var(--dink);border-radius:6px;letter-spacing:.04em}
+.ck{border-radius:4px;border-color:var(--gold);width:22px;height:22px}
+.ck svg{width:12px;height:12px}
+.it.done .ck{background:var(--cherry);border-color:var(--cherry)}
+.it.done .ck svg path{stroke:var(--paper)}
+.tm{font-family:"Bodoni Moda",serif;font-weight:500;font-size:16px;color:var(--gold)}
+.tx b{font-weight:400}
+.btn{background:var(--btn);color:var(--btnk);letter-spacing:.03em}
+.btn.alt{background:var(--rose);color:#fff}
+.tbtn,.pill{background:transparent}
+textarea,.addf input,.sg input,.fsel select,.fsel input{background:var(--bg)}
+.wg,.cal{border-radius:14px}
+.wh.tdy b,.cd.tdy .n{background:var(--btn);color:var(--btnk)}
+.wh b{font-family:"Bodoni Moda",serif;font-weight:500}
+.cd .n{font-family:"Bodoni Moda",serif;font-weight:500}
+.colb{background:var(--blush);border-radius:14px}
+.colb:nth-child(2){background:var(--dcard)}
+.colb:nth-child(2) h4{color:var(--dink)}
+.colb:nth-child(2) h4 small,.colb:nth-child(2)>.small{color:var(--dsoft)}
+.colb h4{font:600 15px "Cormorant Garamond",serif;text-transform:uppercase;letter-spacing:.16em}
+.kc{border-left-width:3px}
+.rit div{border:1px solid var(--line);box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--line)}
+.rit b{font:600 14px "Cormorant Garamond",serif;text-transform:uppercase;letter-spacing:.18em;color:var(--gold)}
+.fab{background:#3b0b13;border-color:#e6b0a8;color:#f0c7bf;font-weight:300}
+.fbar{background:#3b0b13;border:1px solid #6b2832}
+.fbar a{background:#e6b0a8;color:#3b0b13}
+.fbar.brkb{background:#7a4a44}
+.tring .tt{font-family:"Bodoni Moda",serif;font-weight:500;color:var(--ink)}
+.tring .tk{font-family:"Cormorant Garamond",serif}
+.kpis b{font-family:"Bodoni Moda",serif;font-weight:500}
+.kpis div{background:var(--blush)}
+.dlg{background:var(--paper);border:1px solid var(--line);box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px var(--line),0 24px 60px #0005}
+.dlg h3{font:500 26px "Bodoni Moda",serif}
+.ov{background:#1a050999}
+.dot.on{background:var(--cherry);border-color:var(--cherry)}
+.dot{border-color:var(--gold)}
+.meta .mo-must{background:var(--dcard);border-color:var(--dcard);color:var(--dink)}
+.meta .mo-should{background:var(--rose);border-color:var(--rose);color:#fff}
+@media(max-width:820px){.side .nav{flex:none}.thm{flex:none;margin:0 0 0 6px;padding:0 12px;white-space:nowrap}}
+.quote{font:400 26px/1.1 "Pinyon Script",cursive;color:var(--gold);margin-top:14px}
+
 </style>
 </head>
 <body>
@@ -242,12 +321,13 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
   </nav>
   <div class="mini" id="mini"></div>
   <div class="lg">
-    <span><i style="background:#5c0a14;outline:1px solid #ffffff55"></i>Trabalho</span>
-    <span><i style="background:#8a1226"></i>Alvorada</span>
-    <span><i style="background:#d8506e"></i>Pessoal e mãe</span>
-    <span><i style="background:#d9b97c"></i>Fé e cuidado</span>
-    <span><i style="background:#f6e7d8"></i>Planejamento</span>
+    <span><i style="background:#4a1418;outline:1px solid #ffffff55"></i>Trabalho</span>
+    <span><i style="background:#8c2f3b"></i>Alvorada</span>
+    <span><i style="background:#b8807b"></i>Pessoal e mãe</span>
+    <span><i style="background:#d8b49a"></i>Fé e cuidado</span>
+    <span><i style="background:#e9ddd6"></i>Planejamento</span>
   </div>
+  <button class="thm" id="thm" type="button">Modo noite</button>
 </aside>
 
 <div class="main">
@@ -258,12 +338,12 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 
   <section class="view" id="v-hoje">
     <div class="band"><div><h2 id="dT">Quinta, 10</h2><div class="yr" id="dS">Dezembro 2026 · semana de aula</div><div id="flags" style="margin-top:10px"></div></div>
-      <div class="ring" aria-label="Progresso do dia"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--paper)" stroke-width="8"/><circle class="p" id="rp" cx="60" cy="60" r="52" fill="none" stroke="var(--cherry)" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b><span><span id="rn">0/0</span><small>feitos</small></span></b></div></div>
+      <div class="ring" aria-label="Progresso do dia"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="5"/><circle class="p" id="rp" cx="60" cy="60" r="52" fill="none" stroke="var(--cherry)" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b><span><span id="rn">0/0</span><small>feitos</small></span></b></div></div>
     <div class="g2">
       <div class="card"><ul class="list" id="dayList"></ul></div>
       <div class="stack">
-        <div class="card"><h3>Notas do dia</h3><p class="hint">Ideias, decisões, o que ficou para amanhã.</p><textarea id="nota" placeholder="Escreva aqui…"></textarea><div class="save" id="saveMsg"></div></div>
-        <div class="card"><h3>Sempre no radar</h3><ul class="cyc">
+        <div class="card"><h3>Notas do dia</h3><p class="hint">Ideias, decisões, o que ficou para amanhã.</p><textarea id="nota" placeholder="Escreva aqui…"></textarea><div class="save" id="saveMsg"></div><div class="quote">pequenos passos, grandes mudanças</div></div>
+        <div class="card dk"><h3>Sempre no radar</h3><ul class="cyc">
           <li><b>Auditoria Umbler</b> · 10h, 14h e 18h, correções para a Graziella</li>
           <li><b>Alvorada</b> · folhas do dia 8 ao 18, só até as 17h</li>
           <li><b>Pautas quentes</b> · toda segunda, 7h</li>
@@ -342,7 +422,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
       <div class="card"><h3>Seu tempo real</h3><p class="hint">Conta só o tempo em foco, do clique em iniciar até finalizar.</p>
         <div class="kpis"><div><b id="kHoje">0 min</b><span>em foco hoje</span></div><div><b id="kPom">0</b><span>ciclos hoje</span></div><div><b id="kRit">sem dados</b><span>por ponto</span></div></div>
         <p class="small" id="kRitT">O ritmo aparece quando você concluir tarefas usando o foco. Ele passa a estimar o tempo das próximas.</p>
-        <h4 style="font:600 18px 'Playfair Display',serif;margin:18px 0 4px">Sessões recentes</h4><div id="fHist"></div></div>
+        <h4 style="font:600 18px 'Bodoni Moda',serif;margin:18px 0 4px">Sessões recentes</h4><div id="fHist"></div></div>
     </div>
   </section>
 
@@ -354,7 +434,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
         <div class="card"><h3>Adicionar rápido</h3><p class="hint">O Claude analisa, distribui em etapas com data e manda para o backlog.</p>
           <form class="addf" id="addf"><input id="newTask" placeholder="Ex.: ligar para a Bárbara" autocomplete="off"><button class="btn" type="submit">Adicionar</button></form><div class="save" id="addS"></div></div>
         <div class="card tasks" id="taskBox"></div>
-        <div class="card"><h3>Já feitas na semana</h3><p style="color:var(--soft);font-size:15px;margin:6px 0 0">Admissão Juliana Cantoner, adiantamento, reembolso CR, follow up da Bárbara, emails para Lidi e organizar relatórios, rever todos os pedidos da Cláudia, Instagram da SOBAB.</p></div>
+        <div class="card dk"><h3>Já feitas na semana</h3><p style="color:var(--soft);font-size:15px;margin:6px 0 0">Admissão Juliana Cantoner, adiantamento, reembolso CR, follow up da Bárbara, emails para Lidi e organizar relatórios, rever todos os pedidos da Cláudia, Instagram da SOBAB.</p></div>
       </div>
     </div>
   </section>
@@ -374,7 +454,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
         <li><b>Conteúdo</b><br>Parado, sem gravação. Volta planejada mais para frente.</li>
         <li><b>Entrevista Isabella Martins com a Bárbara, Clínica IE</b><br>Data e horário a definir. Você não participa.</li>
         <li><b>Reunião Fidel, AJUBAHIA</b><br>10 de dezembro às 10h. Proposta de R$ 3 mil por mês, você como Social Seller e Estrategista de Vendas Sociais.</li></ul></div>
-      <div class="card"><h3>Fases da rotina</h3><ul class="cyc">
+      <div class="card dk"><h3>Fases da rotina</h3><ul class="cyc">
         <li><b>Até 16 de dezembro, semana de aula</b><br>Exercício 7h às 8h30. Bloco 1, 9h às 11h30, Clínica IE primeiro, depois SOBAB. Mãe 11h30 às 13h30. Bloco 2, 13h30 às 18h. Terapia quarta 14h. Devocional em Casal sábado 20h.</li>
         <li><b>A partir de 17 de dezembro, férias da filha</b><br>Devocional 6h às 6h30 e caminhada 6h30 às 7h30, de segunda a sexta. Mesmos blocos, mãe e terapia.</li>
         <li><b>Sem trabalho</b><br>24, 25 e 31 de dezembro e 1 de janeiro.</li>
@@ -385,7 +465,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
   <section class="view" id="v-ia">
     <div class="band"><div><h2>Usar com IA</h2><div class="yr">Leve o planner para o ChatGPT, Gemini ou qualquer IA</div></div></div>
     <div class="g2">
-      <div class="card"><h3>Em dois toques</h3>
+      <div class="card dk"><h3>Em dois toques</h3>
         <ol class="steps"><li>Toque em <b>Copiar planner para IA</b>. Vai tudo: rotina, agenda, tarefas, o que você marcou e suas notas.</li>
         <li>Cole na conversa e peça, por exemplo: "reorganize minha quinta" ou "o que é prioridade hoje?".</li></ol>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copyAll">Copiar planner para IA</button><button class="btn alt" id="copyDay">Copiar só o dia aberto</button></div>
@@ -504,8 +584,8 @@ function dayItems(d){const x=baseDay(d);
     x.it.push({t:fmtH(st.hora),b:st.t,c:FRCAT[b.frente]||'rev',s:fmtH(st.hora)+' às '+fmtH(addMin(st.hora,st.dur||30))+' · '+b.titulo,id,step:b.id})})});
     x.it.sort((a,b)=>tnum(a.t)-tnum(b.t))}catch(e){}
   return x}
-const CAT={clin:['#5c0a14','#fff','Trabalho'],sob:['#5c0a14','#fff','Trabalho'],alv:['#8a1226','#fff','Alvorada'],rot:['#d8506e','#fff','Pessoal'],mae:['#d8506e','#fff','Pessoal'],fe:['#e2c48f','#3b0a14','Fé e cuidado'],ter:['#e2c48f','#3b0a14','Fé e cuidado'],rev:['#f6e7d8','#5c0a14','Planejamento']};
-const GRP=[['Trabalho','#5c0a14'],['Alvorada','#8a1226'],['Pessoal','#d8506e'],['Fé e cuidado','#d9b97c'],['Planejamento','#e9d2bd']];
+const CAT={clin:['#4a1418','#f6ece8','Trabalho'],sob:['#4a1418','#f6ece8','Trabalho'],alv:['#8c2f3b','#fbeeea','Alvorada'],rot:['#b8807b','#fff','Pessoal'],mae:['#b8807b','#fff','Pessoal'],fe:['#d8b49a','#3a1216','Fé e cuidado'],ter:['#d8b49a','#3a1216','Fé e cuidado'],rev:['#e9ddd6','#4a1418','Planejamento']};
+const GRP=[['Trabalho','#4a1418'],['Alvorada','#8c2f3b'],['Pessoal','#b8807b'],['Fé e cuidado','#d8b49a'],['Planejamento','#d9c8bf']];
 const ROUT=new Set(['Exercício','Devocional','Caminhada moderada','Mãe · agenda fechada','Auditoria Umbler, Clínica IE','Pautas quentes da semana','Bloco 1 · '+B1D,'Bloco 2 · Trabalho','Bloco 2 · Alvorada com prioridade, fluxo de folhas','Criar a lista de demandas da semana à mão']);
 const H0=6,H1=22,RH=34;
 const endOf=x=>{const s=tnum(x.t);let m=/às (\d+)h(\d*)/.exec(x.s)||/até as (\d+)h(\d*)/.exec(x.b);return m?(+m[1]+(+m[2]||0)/60):s+.5};
@@ -531,7 +611,8 @@ const dotc=c=>(CAT[c]||CAT.rev)[0];
 function renderHead(){
   const v=view(),d=cur;
   const T={hoje:'Meu dia',semana:'Minha semana',mes:'Meu mês',captura:'Caixa de entrada',foco:'Modo foco',sprint:'Quadro do sprint',tarefas:'Backlog',habitos:'Hábitos',ciclos:'Ciclos',ia:'Usar com IA'};
-  $('vt').textContent=T[v];
+  const TT={hoje:['Meu','dia'],semana:['Minha','semana'],mes:['Meu','mês'],captura:['Caixa de','entrada'],sprint:['Quadro do','sprint'],foco:['Modo','foco'],tarefas:['Meu','backlog'],habitos:['Meus','hábitos'],ciclos:['Meus','ciclos'],ia:['Usar com','IA']}[v]||[T[v],''];
+  $('vt').innerHTML='<span>'+esc(TT[0])+'</span><span class="sc">'+esc(TT[1])+'</span>';
   $('vs').textContent=DS[d.getDay()]+', '+d.getDate()+' de '+MES[d.getMonth()]+' de '+d.getFullYear();
   $('cPrev').parentElement.style.visibility=['hoje','semana','mes','habitos','sprint'].includes(v)?'visible':'hidden';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
@@ -626,7 +707,7 @@ $('cPrev').onclick=()=>step(-1);$('cNext').onclick=()=>step(1);
 $('cTod').onclick=()=>{const t=new Date();go(new Date(t.getFullYear(),t.getMonth(),t.getDate()))};
 
 const FR=['Alvorada','Clínica IE','SOBAB','AJUBAHIA','Alvo Atendimento','Pessoal','Família','Estudos'];
-const FRC={'Alvorada':'#8a1226','Clínica IE':'#5c0a14','SOBAB':'#5c0a14','AJUBAHIA':'#d8506e','Alvo Atendimento':'#b8935a','Pessoal':'#d8506e','Família':'#e7a9b5','Estudos':'#c9b39a'};
+const FRC={'Alvorada':'#8c2f3b','Clínica IE':'#4a1418','SOBAB':'#4a1418','AJUBAHIA':'#b8807b','Alvo Atendimento':'#a8766d','Pessoal':'#b8807b','Família':'#d39a93','Estudos':'#c9b3a6'};
 const MO={must:'Precisa',should:'Deveria',could:'Poderia',wont:'Agora não'},MOR={must:0,should:1,could:2,wont:3};
 const ST={backlog:'Backlog',afazer:'A fazer',fazendo:'Fazendo',revisao:'Revisão',feito:'Feito'},COLS=['afazer','fazendo','revisao','feito'];
 const AREAS=['Integração','Escopo','Cronograma','Custos','Qualidade','Recursos','Comunicações','Riscos','Aquisições','Partes interessadas'];
@@ -892,6 +973,9 @@ function fullText(){let t=$('ctx').textContent+'\n\nAGENDA DIA A DIA (x = feito)
   return 'Você é minha assistente de planejamento. Use este planner como contexto e me ajude a priorizar e organizar a agenda.\n\n'+t}
 async function copy(txt){try{await navigator.clipboard.writeText(txt);$('copyMsg').textContent='Copiado. É só colar na IA.'}catch(e){$('copyMsg').textContent='O navegador bloqueou a cópia. Selecione o texto base ao lado e copie manualmente.'}}
 $('copyAll').onclick=()=>copy(fullText());$('copyDay').onclick=()=>copy('Meu dia no planner, me ajude a organizar:\n\n'+dayText(cur));
+function applyTheme(t){if(t)document.documentElement.dataset.theme=t;const dark=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;$('thm').textContent=dark?'Modo dia':'Modo noite'}
+let THEME=null;try{THEME=localStorage.getItem('planner-tema')}catch(e){}applyTheme(THEME);
+$('thm').onclick=()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;THEME=dark?'light':'dark';try{localStorage.setItem('planner-tema',THEME)}catch(e){}applyTheme(THEME)};
 window.addEventListener('hashchange',()=>{$('ov').classList.remove('on');renderHead();window.scrollTo(0,0)});
 render();
 (async()=>{try{

@@ -349,8 +349,8 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
     <div class="g2">
       <div class="card"><h3>Product backlog</h3><p class="hint">Ordenado por prioridade MoSCoW e prazo. Puxe para o sprint o que entra na semana.</p><div class="filt" id="filt"></div><div id="blList"></div></div>
       <div class="stack">
-        <div class="card"><h3>Adicionar rápido</h3><p class="hint">Vai direto para o backlog, sem passar pelo Claude.</p>
-          <form class="addf" id="addf"><input id="newTask" placeholder="Ex.: ligar para a Bárbara" autocomplete="off"><button class="btn" type="submit">Adicionar</button></form></div>
+        <div class="card"><h3>Adicionar rápido</h3><p class="hint">O Claude analisa, distribui em etapas com data e manda para o backlog.</p>
+          <form class="addf" id="addf"><input id="newTask" placeholder="Ex.: ligar para a Bárbara" autocomplete="off"><button class="btn" type="submit">Adicionar</button></form><div class="save" id="addS"></div></div>
         <div class="card tasks" id="taskBox"></div>
         <div class="card"><h3>Já feitas na semana</h3><p style="color:var(--soft);font-size:15px;margin:6px 0 0">Admissão Juliana Cantoner, adiantamento, reembolso CR, follow up da Bárbara, emails para Lidi e organizar relatórios, rever todos os pedidos da Cláudia, Instagram da SOBAB.</p></div>
       </div>
@@ -534,6 +534,8 @@ function renderDay(){
   $('dayList').innerHTML=d.it.length?d.it.map(x=>`<li class="it${S.done[x.id]?' done':''}"><span class="tm">${esc(x.t||'·')}</span><button class="ck" data-tg="${esc(x.id)}" aria-label="Marcar ${esc(x.b)}">${CK}</button><div class="tx"><b><i style="background:${dotc(x.c)}"></i>${esc(x.b)}</b>${x.s?'<span>'+esc(x.s)+'</span>':''}</div></li>`).join(''):'<li class="it"><span class="tm">·</span><span></span><div class="tx"><b>Dia livre</b></div></li>';
   const n=d.it.length,f=d.it.filter(x=>S.done[x.id]).length;
   $('rn').textContent=f+'/'+n;$('rp').style.strokeDashoffset=326.7*(1-(n?f/n:0));
+  const steps=[];Object.values(S.bl).forEach(b=>{if(b.status!=='feito')(b.subs||[]).forEach((x,i)=>{if(x.quando===d.k)steps.push({b,x,i})})});
+  if(steps.length)$('dayList').insertAdjacentHTML('beforeend','<li class="dtask"><h4>Etapas de hoje</h4>'+steps.map(o=>`<div class="it${o.x.ok?' done':''}" style="grid-template-columns:28px minmax(0,1fr)"><button class="ck" data-step="${esc(o.b.id)}" data-i="${o.i}" aria-label="Marcar etapa">${CK}</button><div class="tx"><b>${esc(o.x.t)}</b><span data-open="${esc(o.b.id)}" style="cursor:pointer">${esc(o.b.titulo)}</span></div></div>`).join('')+'</li>');
   const due=Object.values(S.bl).filter(b=>b.prazo===d.k&&b.status!=='feito');
   if(due.length)$('dayList').insertAdjacentHTML('beforeend','<li class="dtask"><h4>Tarefas com prazo hoje</h4>'+due.map(b=>'<div class="blr"><b data-open="'+esc(b.id)+'">'+esc(b.titulo)+'</b><span class="meta"><span class="mo-'+b.prio+'">'+MO[b.prio]+'</span><span>'+ST[b.status]+'</span></span></div>').join('')+'</li>');
   if(document.activeElement!==$('nota'))$('nota').value=S.notas[d.k]||'';
@@ -629,58 +631,76 @@ function norm(t,src){
   const pz=/^\d{4}-\d{2}-\d{2}$/.test(t.prazo||'')?t.prazo:'';
   return {id:uidG(),titulo:String(t.titulo||'Tarefa sem título').slice(0,140),historia:String(t.historia||''),frente:fr,prio:pr,pontos:pt,prazo:pz,
     status:t.sprint?'afazer':'backlog',sprint:t.sprint?spId(cur<new Date()?new Date():cur):'',criterios:(t.criterios||[]).map(String).slice(0,5),
-    subs:(t.subtarefas||[]).map(x=>({t:String(x),ok:false})).slice(0,8),area:AREAS.includes(t.area_pmbok)?t.area_pmbok:'Escopo',risco:String(t.risco||''),
+    subs:(t.subtarefas||[]).map(x=>typeof x==='string'?{t:x,quando:'',ok:false}:{t:String(x.t||x.titulo||''),quando:/^\d{4}-\d{2}-\d{2}$/.test(x.quando||'')?x.quando:'',ok:false}).filter(x=>x.t).slice(0,12),area:AREAS.includes(t.area_pmbok)?t.area_pmbok:'Escopo',risco:String(t.risco||''),
     partes:String(t.partes_interessadas||''),entrega:String(t.entrega||''),quando:String(t.sugestao_horario||''),origem:src,criado:new Date().toISOString(),feitoEm:''};
 }
+const dm=k=>{const d=fromKey(k);return d.getDate()+'/'+(d.getMonth()+1)};
 function metaHTML(b){return `<div class="meta"><span style="border-color:${FRC[b.frente]};color:var(--ink)"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${FRC[b.frente]};margin-right:5px"></i>${esc(b.frente)}</span><span class="mo-${b.prio}">${MO[b.prio]}</span><span>${b.pontos} pts</span>${b.prazo?'<span>até '+fromKey(b.prazo).getDate()+'/'+(fromKey(b.prazo).getMonth()+1)+'</span>':''}<span>${esc(b.area)}</span></div>`}
 function renderCapC(){const n=Object.values(S.bl).filter(b=>b.status==='backlog').length;$('capC').innerHTML='<span class="chip"><i style="background:var(--cherry)"></i>'+n+' no backlog</span>'}
 function renderProps(){
   $('propA').hidden=!PROPS.length;
-  $('props').innerHTML=PROPS.length?PROPS.map((b,i)=>`<div class="prop">${metaHTML(b)}<h5 data-popen="${i}" style="cursor:pointer">${esc(b.titulo)}</h5>${b.historia?'<p class="small">'+esc(b.historia)+'</p>':''}${b.criterios.length?'<p class="small"><b>Pronto quando:</b> '+b.criterios.map(esc).join(' · ')+'</p>':''}${b.subs.length?'<p class="small"><b>Subtarefas:</b> '+b.subs.map(x=>esc(x.t)).join(' · ')+'</p>':''}${b.risco?'<p class="small"><b>Risco:</b> '+esc(b.risco)+'</p>':''}${b.quando?'<p class="small"><b>Sugestão:</b> '+esc(b.quando)+'</p>':''}${ritmo()?'<p class="small"><b>Tempo estimado pelo seu ritmo:</b> '+fmtMin(b.pontos*ritmo())+'</p>':''}<div class="tools" style="margin-top:8px"><span class="small">${b.status==='afazer'?'Entra no sprint desta semana':'Vai para o backlog'}</span><button class="del" data-prm="${i}" style="margin-left:auto">remover</button></div></div>`).join(''):'<p class="small">Nada para revisar agora.</p>';
+  $('props').innerHTML=PROPS.length?PROPS.map((b,i)=>`<div class="prop">${metaHTML(b)}<h5 data-popen="${i}" style="cursor:pointer">${esc(b.titulo)}</h5>${b.historia?'<p class="small">'+esc(b.historia)+'</p>':''}${b.criterios.length?'<p class="small"><b>Pronto quando:</b> '+b.criterios.map(esc).join(' · ')+'</p>':''}${b.subs.length?'<ol class="small" style="margin:6px 0 0;padding-left:20px">'+b.subs.map(x=>'<li>'+esc(x.t)+(x.quando?' <b style="color:var(--cherry);white-space:nowrap">'+dm(x.quando)+'</b>':'')+'</li>').join('')+'</ol>':''}${b.risco?'<p class="small"><b>Risco:</b> '+esc(b.risco)+'</p>':''}${b.quando?'<p class="small"><b>Sugestão:</b> '+esc(b.quando)+'</p>':''}${ritmo()?'<p class="small"><b>Tempo estimado pelo seu ritmo:</b> '+fmtMin(b.pontos*ritmo())+'</p>':''}<div class="tools" style="margin-top:8px"><span class="small">${b.status==='afazer'?'Entra no sprint desta semana':'Vai para o backlog'}</span><button class="del" data-prm="${i}" style="margin-left:auto">remover</button></div></div>`).join(''):'<p class="small">Nada para revisar agora.</p>';
 }
 function renderThumbs(){$('thumbs').innerHTML=PICS.map((p,i)=>`<span><img src="${p.url}" alt="Foto ${i+1}"><button data-pic="${i}" aria-label="Remover foto">×</button></span>`).join('')}
 function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,url:c.toDataURL('image/jpeg',.6)}):rej(),'image/jpeg',q)};img.onerror=rej;img.src=u})}
 $('fotoI').addEventListener('change',async e=>{for(const f of e.target.files){try{const a=await shrink(f,1280,.8),t=await shrink(f,320,.6);PICS.push({blob:a.blob,url:t.url})}catch(_){}}e.target.value='';renderThumbs();$('capS').textContent=PICS.length+' foto(s) prontas para organizar.'});
 function agendaHint(){let t='';for(let i=0;i<7;i++){const d=add(new Date(),i);if(d<START||d>END)continue;const x=dayItems(d);t+=DS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+(x.fl.length?' ('+x.fl.join(', ')+')':'')+': '+x.it.filter(i=>tnum(i.t)>=0).map(i=>i.t+' '+i.b).join('; ')+'\n'}return t}
-async function organize(){
-  const txt=$('capT').value.trim();if(!txt&&!PICS.length){$('capS').textContent='Escreva, fale ou anexe uma foto primeiro.';return}
-  $('orgB').disabled=true;$('capS').textContent='Organizando com Scrum e PMBOK…';
-  let out=null;
-  try{const sample=await window.claude?.use?.('sample');
-    if(sample){let imgs=[];try{const l=await sample.limits();if(l&&l.images)imgs=PICS.map(p=>p.blob)}catch(_){}
-      const hoje=new Date(),m=monday(hoje);
-      const prompt=`Você organiza a caixa de entrada da Mayara Ariel, CEO de uma operação de estruturação comercial, em tarefas usando Scrum e PMBOK.
+function ctxHead(){const hoje=new Date(),m=monday(hoje);return `Você é a gestora de projetos da Mayara Ariel, CEO de uma operação de estruturação comercial. Organiza tudo com Scrum e PMBOK.
 Hoje: ${DS[hoje.getDay()]}, ${key(hoje)}. Sprint atual: ${key(m)} a ${key(add(m,6))} (segunda a domingo).
-Frentes possíveis: ${FR.join(', ')}. Alvorada = contabilidade e folhas (fluxo do dia 8 ao 18, só até 17h). Clínica IE = Bárbara, Grazi, auditoria Umbler. SOBAB = execução no Muse da SOBAB. AJUBAHIA = Fidel, proposta de Social Seller. Alvo Atendimento = negócio próprio e infoproduto.
+Frentes possíveis: ${FR.join(', ')}. Alvorada = contabilidade e folhas (fluxo do dia 8 ao 18, só até 17h; os contadores da Alvorada são a equipe dessa frente). Clínica IE = Bárbara, Grazi, auditoria Umbler. SOBAB = execução no Muse da SOBAB. AJUBAHIA = Fidel, proposta de Social Seller. Alvo Atendimento = negócio próprio e infoproduto. Família inclui a filha e a Rebecca.
+Sem trabalho em 24, 25 e 31 de dezembro e 1 de janeiro. Pausa mãe 11h30 às 13h30 em dezembro.
 Agenda dos próximos dias:
 ${agendaHint()}
-Regras:
-- Separe cada ação em uma tarefa. Título curto começando com verbo no infinitivo.
-- historia: "Como ..., quero ..., para ...".
-- prioridade MoSCoW: must, should, could ou wont.
-- pontos na escala Fibonacci 1, 2, 3, 5, 8 ou 13 (1 = até 30 min, 3 = meio bloco de trabalho, 8 = um dia). Se for 13, quebre em subtarefas.
-- criterios: 1 a 3 critérios de aceite curtos (definição de pronto).
-- subtarefas: só quando ajudam.
-- area_pmbok: uma de ${AREAS.join(', ')}.
-- risco: frase curta ou vazio. partes_interessadas: nomes envolvidos. entrega: o entregável concreto.
-- prazo: YYYY-MM-DD se citado ou inferível, senão null.
-- sprint: true se deve entrar nesta semana (prazo nesta semana ou prioridade must).
-- sugestao_horario: bloco livre na agenda que combina com a tarefa, respeitando que Alvorada só vai até 17h.
+Como decompor (sempre):
+- Um objetivo = uma tarefa. Se a entrada cita vários grupos de pessoas, itens ou locais para o MESMO objetivo (ex.: presentes para três grupos), mantenha UMA tarefa e crie etapas por grupo. Só separe em tarefas diferentes quando forem objetivos diferentes.
+- Toda tarefa ganha etapas (subtarefas) em ordem lógica de execução: planejar (lista de pessoas, quantidades, orçamento), decidir, executar, finalizar e entregar. Para cada grupo, etapas próprias quando o trabalho difere entre eles.
+- Cada etapa: {"t":"verbo no infinitivo + o quê","quando":"YYYY-MM-DD"}, distribuída entre hoje e o prazo, em dias úteis com folga antes do prazo, evitando dias sem trabalho para etapas de trabalho e respeitando a agenda.
+- Inferir prazo quando óbvio (Natal = entregas até 23/12, compras online com antecedência de frete).
+- Pontos Fibonacci 1, 2, 3, 5, 8 ou 13 somando o esforço das etapas (1 = até 30 min, 3 = meio bloco, 8 = um dia).
+- historia: "Como ..., quero ..., para ...". criterios: 1 a 3 critérios de aceite. prioridade MoSCoW: must, should, could ou wont.
+- area_pmbok: uma de ${AREAS.join(', ')}. risco: o principal risco (ex.: atraso de entrega). partes_interessadas: pessoas e grupos. entrega: o entregável concreto. Se houver custo, cite orçamento a definir em uma etapa.
+- sprint: true se alguma etapa cai nesta semana ou se a prioridade é must.
+- sugestao_horario: em qual bloco da agenda encaixar a primeira etapa.
+Português do Brasil, direto, sem hífen nem travessão nos textos.`}
+const TJSON='{"titulo":"","historia":"","frente":"","prioridade":"","pontos":0,"criterios":[],"subtarefas":[{"t":"","quando":"YYYY-MM-DD"}],"area_pmbok":"","risco":"","partes_interessadas":"","entrega":"","prazo":"YYYY-MM-DD ou null","sprint":false,"sugestao_horario":""}';
+async function askClaude(prompt,imgs){
+  const sample=await window.claude?.use?.('sample');if(!sample)return null;
+  let im=[];if(imgs&&imgs.length){try{const l=await sample.limits();if(l&&l.images)im=imgs}catch(_){}}
+  return await sample.json(prompt,{images:im.length?im:undefined,modelTier:'default'});
+}
+async function analyze(txt,imgs){
+  const prompt=ctxHead()+`
 - Se houver fotos, leia o conteúdo (anotações, prints, documentos) e transforme em tarefas.
-Português do Brasil, tom direto, não use hífen nem travessão nos textos.
-Responda só com JSON: {"tarefas":[{"titulo":"","historia":"","frente":"","prioridade":"","pontos":0,"criterios":[],"subtarefas":[],"area_pmbok":"","risco":"","partes_interessadas":"","entrega":"","prazo":null,"sprint":false,"sugestao_horario":""}],"resumo":""}
+Responda só com JSON: {"tarefas":[${TJSON}],"resumo":"uma frase sobre como você organizou"}
 
 Entrada da Mayara:
 ${txt||'(sem texto, veja as fotos)'}`;
-      out=await sample.json(prompt,{images:imgs.length?imgs:undefined,modelTier:'default'});
-    }}catch(e){$('capS').textContent=e&&e.code==='rate_limited'?'Muitos pedidos seguidos. Tente de novo em instantes.':'O Claude não respondeu agora. Organizei de forma simples.'}
+  return await askClaude(prompt,imgs);
+}
+function simple(txt,src){return txt.split(/\n|;/).map(x=>x.trim()).filter(x=>x.length>2).map(x=>norm({titulo:x.charAt(0).toUpperCase()+x.slice(1),pontos:2},src))}
+async function organize(){
+  const txt=$('capT').value.trim();if(!txt&&!PICS.length){$('capS').textContent='Escreva, fale ou anexe uma foto primeiro.';return}
+  $('orgB').disabled=true;$('capS').textContent='Analisando e distribuindo em etapas…';
+  let out=null;
+  try{out=await analyze(txt,PICS.map(p=>p.blob))}catch(e){$('capS').textContent=e&&e.code==='rate_limited'?'Muitos pedidos seguidos. Tente de novo em instantes.':'O Claude não respondeu agora. Organizei de forma simples.'}
   const src=PICS.length?(txt?'texto e foto':'foto'):'texto';
   if(out&&Array.isArray(out.tarefas)&&out.tarefas.length){PROPS=out.tarefas.map(t=>norm(t,src));$('capS').textContent=out.resumo?String(out.resumo):PROPS.length+' tarefa(s) organizadas.'}
-  else{PROPS=txt.split(/\n|;|,(?=\s*[a-zà-ú])/i).map(x=>x.trim()).filter(x=>x.length>2).map(x=>norm({titulo:x.charAt(0).toUpperCase()+x.slice(1),pontos:2},src));
+  else{PROPS=simple(txt,src);
     if(!PROPS.length&&PICS.length)PROPS=[norm({titulo:'Revisar foto da caixa de entrada'},src)];
-    if(!out)$('capS').textContent='Organizei de forma simples. Abra a página no Claude para a organização completa com Scrum e PMBOK.'}
+    if(!out)$('capS').textContent='Organizei de forma simples. Abra a página no Claude para a análise em etapas.'}
   if(PICS.length&&PROPS[0])PROPS[0].foto=PICS[0].url;
   $('orgB').disabled=false;renderProps();
+}
+async function breakdown(b){
+  const prompt=ctxHead()+`
+Analise esta tarefa que já existe e distribua em etapas. Mantenha o objetivo; refine título, pontos, prazo e etapas.
+Tarefa: ${JSON.stringify({titulo:b.titulo,historia:b.historia,frente:b.frente,prazo:b.prazo,etapas_atuais:b.subs.map(x=>x.t)})}
+Responda só com JSON no formato de UMA tarefa: ${TJSON}`;
+  const out=await askClaude(prompt);
+  if(!out||!out.titulo)return null;
+  const n=norm(out,b.origem||'texto');
+  return {...b,titulo:n.titulo,historia:n.historia||b.historia,frente:n.frente,prio:n.prio,pontos:n.pontos,prazo:n.prazo||b.prazo,criterios:n.criterios.length?n.criterios:b.criterios,
+    subs:n.subs.length?n.subs:b.subs,area:n.area,risco:n.risco||b.risco,partes:n.partes||b.partes,entrega:n.entrega||b.entrega,quando:n.quando||b.quando};
 }
 $('orgB').onclick=organize;
 $('accB').onclick=()=>{PROPS.forEach(saveTask);const n=PROPS.length;PROPS=[];PICS=[];$('capT').value='';renderThumbs();render();renderProps();$('capS').textContent=n+' tarefa(s) adicionadas. Veja no Sprint e no Backlog.'};
@@ -718,16 +738,19 @@ function openTask(b,isProp,pi){
   <div class="row"><label>Frente<select id="eF">${o(FR,b.frente)}</select></label><label>Prioridade<select id="eP">${o(Object.keys(MO),b.prio,MO)}</select></label><label>Pontos<select id="eS">${o(PTS,b.pontos)}</select></label></div>
   <div class="row"><label>Status<select id="eSt">${o(Object.keys(ST),b.status,ST)}</select></label><label>Prazo<input id="eZ" type="date" value="${esc(b.prazo)}"></label><label>Área PMBOK<select id="eA">${o(AREAS,b.area)}</select></label></div>
   <label>Critérios de aceite, um por linha<textarea id="eC">${esc(b.criterios.join('\n'))}</textarea></label>
-  <label>Subtarefas</label><div id="eSub">${b.subs.map((x,i)=>`<div class="it${x.ok?' done':''}" style="grid-template-columns:28px minmax(0,1fr);padding:6px 0"><button class="ck" data-sub="${i}">${CK}</button><div class="tx"><b>${esc(x.t)}</b></div></div>`).join('')}</div>
+  <div class="tools" style="justify-content:space-between;margin-top:10px"><label style="margin:0">Etapas</label>${isProp?'':'<button class="tbtn" id="eBrk" type="button">Analisar e quebrar em etapas</button>'}</div><div class="small" id="eBrkS"></div><div id="eSub">${b.subs.map((x,i)=>`<div class="it${x.ok?' done':''}" style="grid-template-columns:28px minmax(0,1fr);padding:6px 0"><button class="ck" data-sub="${i}">${CK}</button><div class="tx"><b>${esc(x.t)}</b>${x.quando?'<span>'+DS[fromKey(x.quando).getDay()]+', '+dm(x.quando)+'</span>':''}</div></div>`).join('')}</div>
   <input id="eNs" placeholder="Nova subtarefa e Enter" style="margin-top:6px">
   <div class="row"><label>Partes interessadas<input id="eI" value="${esc(b.partes)}"></label><label>Entregável<input id="eE" value="${esc(b.entrega)}"></label><label>Risco<input id="eR" value="${esc(b.risco)}"></label></div>
   ${b.quando?'<p class="small"><b>Sugestão de horário:</b> '+esc(b.quando)+'</p>':''}${b.foto&&/^data:image\//.test(b.foto)?'<img src="'+esc(b.foto)+'" alt="" style="max-width:100%;border-radius:10px;margin-top:10px">':''}
   <p class="small">Origem: ${esc(b.origem||'texto')}${tempoTxt(b)?' · '+tempoTxt(b):''}</p>
   <div class="acts"><button class="del" id="eDel">${isProp?'Remover proposta':'Excluir tarefa'}</button><div class="tools"><button class="tbtn" id="eX">Cancelar</button><button class="btn" id="eOk">Salvar</button></div></div>`;
   $('ov').classList.add('on');
+  if($('eBrk'))$('eBrk').onclick=async()=>{$('eBrk').disabled=true;$('eBrkS').textContent='Analisando…';
+    try{const n=await breakdown(b);if(n){saveTask(n);render();openTask(n);$('eBrkS').textContent='Etapas distribuídas. Revise e salve se quiser ajustar.'}else{$('eBrkS').textContent='Abra a página no Claude para usar a análise.';$('eBrk').disabled=false}}
+    catch(e){$('eBrkS').textContent='O Claude não respondeu agora. Tente de novo.';$('eBrk').disabled=false}};
   const subs=b.subs.map(x=>({...x}));
   $('eSub').onclick=e=>{const t=e.target.closest('[data-sub]');if(!t)return;const i=+t.dataset.sub;subs[i].ok=!subs[i].ok;t.parentElement.classList.toggle('done',subs[i].ok)};
-  $('eNs').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){e.preventDefault();subs.push({t:e.target.value.trim(),ok:false});$('eSub').insertAdjacentHTML('beforeend',`<div class="it" style="grid-template-columns:28px minmax(0,1fr);padding:6px 0"><button class="ck" data-sub="${subs.length-1}">${CK}</button><div class="tx"><b>${esc(e.target.value.trim())}</b></div></div>`);e.target.value=''}};
+  $('eNs').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){e.preventDefault();subs.push({t:e.target.value.trim(),quando:'',ok:false});$('eSub').insertAdjacentHTML('beforeend',`<div class="it" style="grid-template-columns:28px minmax(0,1fr);padding:6px 0"><button class="ck" data-sub="${subs.length-1}">${CK}</button><div class="tx"><b>${esc(e.target.value.trim())}</b></div></div>`);e.target.value=''}};
   const close=()=>$('ov').classList.remove('on');
   $('eX').onclick=close;
   $('eDel').onclick=()=>{if(isProp){PROPS.splice(pi,1);renderProps()}else{delTask(b.id);render()}close()};
@@ -739,6 +762,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.re
 document.addEventListener('click',e=>{
   const op=e.target.closest('[data-open]');if(op&&S.bl[op.dataset.open]){openTask(S.bl[op.dataset.open]);return}
   const pp=e.target.closest('[data-popen]');if(pp){const i=+pp.dataset.popen;openTask(PROPS[i],true,i);return}
+  const stp=e.target.closest('[data-step]');if(stp){const b=S.bl[stp.dataset.step];if(b){const x=b.subs[+stp.dataset.i];x.ok=!x.ok;saveTask(b);render()}return}
   const pr=e.target.closest('[data-prm]');if(pr){PROPS.splice(+pr.dataset.prm,1);renderProps();return}
   const pc=e.target.closest('[data-pic]');if(pc){PICS.splice(+pc.dataset.pic,1);renderThumbs();return}
   const mv=e.target.closest('[data-mv]');if(mv){const b=S.bl[mv.dataset.mv];if(b){setStatus(b,COLS[Math.max(0,Math.min(3,COLS.indexOf(b.status)+(+mv.dataset.d)))]);render()}return}
@@ -826,7 +850,11 @@ let dict=null,listening=false,base='';
 $('micB').onclick=()=>{if(!dict)return;if(listening){dict.stop().catch(()=>{});return}base=$('capT').value?$('capT').value.trim()+' ':'';dict.start().catch(err=>{$('capS').textContent=err&&err.code==='not_granted'?'Microfone não liberado. Use o microfone do teclado.':'Não consegui ouvir agora. Tente de novo.'})};
 
 let tmr;$('nota').addEventListener('input',e=>{const k=key(cur);S.notas[k]=e.target.value;$('saveMsg').textContent='Salvando…';clearTimeout(tmr);tmr=setTimeout(()=>{persist('n-'+k,{k,txt:S.notas[k]});$('saveMsg').textContent='Salvo'},600)});
-$('addf').addEventListener('submit',e=>{e.preventDefault();const v=$('newTask').value.trim();if(!v)return;saveTask(norm({titulo:v,pontos:2},'texto'));$('newTask').value='';render()});
+$('addf').addEventListener('submit',async e=>{e.preventDefault();const v=$('newTask').value.trim();if(!v)return;const bt=e.target.querySelector('button');bt.disabled=true;$('newTask').value='';$('addS').textContent='Analisando e distribuindo em etapas…';
+  let out=null;try{out=await analyze(v)}catch(_){}
+  const l=out&&Array.isArray(out.tarefas)&&out.tarefas.length?out.tarefas.map(t=>norm(t,'texto')):[norm({titulo:v.charAt(0).toUpperCase()+v.slice(1),pontos:2},'texto')];
+  l.forEach(saveTask);render();bt.disabled=false;
+  $('addS').textContent=out?(out.resumo?String(out.resumo):'')+' Toque no título para ver as etapas.':'Salvo sem análise. Abra no Claude e use "Analisar e quebrar em etapas" na tarefa.'});
 function dayText(d){const x=dayItems(d);return DS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+(x.fl.length?' ('+x.fl.join(', ')+')':'')+'\n'+x.it.map(i=>'- ['+(S.done[i.id]?'x':' ')+'] '+(i.t?i.t+' ':'')+i.b+(i.s?' ('+i.s+')':'')).join('\n')+(S.notas[x.k]?'\nNotas: '+S.notas[x.k]:'')}
 function fullText(){let t=$('ctx').textContent+'\n\nAGENDA DIA A DIA (x = feito)\n';for(let d=new Date(START);d<=END;d=add(d,1))t+='\n'+dayText(d)+'\n';
   t+='\nSTATUS DAS TAREFAS\n'+TASKS.map(g=>g.g+': '+g.items.map(i=>(S.done['t#'+g.g+'#'+i]?'[x] ':'[ ] ')+i).join('; ')).join('\n');
@@ -836,7 +864,7 @@ function fullText(){let t=$('ctx').textContent+'\n\nAGENDA DIA A DIA (x = feito)
   return 'Você é minha assistente de planejamento. Use este planner como contexto e me ajude a priorizar e organizar a agenda.\n\n'+t}
 async function copy(txt){try{await navigator.clipboard.writeText(txt);$('copyMsg').textContent='Copiado. É só colar na IA.'}catch(e){$('copyMsg').textContent='O navegador bloqueou a cópia. Selecione o texto base ao lado e copie manualmente.'}}
 $('copyAll').onclick=()=>copy(fullText());$('copyDay').onclick=()=>copy('Meu dia no planner, me ajude a organizar:\n\n'+dayText(cur));
-window.addEventListener('hashchange',()=>{renderHead();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{$('ov').classList.remove('on');renderHead();window.scrollTo(0,0)});
 render();
 (async()=>{try{
   const c=window.claude;if(!c||!c.use)return;

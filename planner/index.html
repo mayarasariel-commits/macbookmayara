@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planner Mayara</title>
-<meta name="claude:search" content="Planner digital pessoal de dezembro de 2026 e janeiro de 2027, com barra lateral vinho, meu dia, semana em grade de horários, calendário do mês, tarefas, hábitos, ciclos e caixa de entrada por texto, voz ou foto que o Claude transforma em tarefas, quadro Scrum do sprint com burndown e backlog priorizado. Marque compromissos, escreva notas e acompanhe hábitos. Visual de planner digital de luxo em cereja, vinho, rosa, creme e dourado com títulos serifados.">
+<meta name="claude:search" content="Planner digital pessoal de dezembro de 2026 e janeiro de 2027, com barra lateral vinho, meu dia, semana em grade de horários, calendário do mês, tarefas, hábitos, ciclos e modo foco com timer pomodoro de 25 e 5 minutos que mede o tempo real das tarefas, caixa de entrada por texto, voz ou foto que o Claude transforma em tarefas, quadro Scrum do sprint com burndown e backlog priorizado. Marque compromissos, escreva notas e acompanhe hábitos. Visual de planner digital de luxo em cereja, vinho, rosa, creme e dourado com títulos serifados.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -185,6 +185,30 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 .dlg .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .dlg .acts{display:flex;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:wrap}
 .fab{position:fixed;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;background:var(--wine);color:#fff3ee;border:2px solid #e9cf9c;font-size:30px;line-height:1;z-index:10;box-shadow:0 8px 20px #5c0a1455}
+.fz{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.timer{display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 16px}
+.tring{position:relative;width:min(320px,80vw);aspect-ratio:1}
+.tring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
+.tring .tt{font:600 clamp(52px,9vw,76px)/1 "Playfair Display",serif;color:var(--cherry);font-variant-numeric:tabular-nums}
+.tring .ph{font-size:15px;color:var(--soft);margin-top:8px}
+.tring .tk{font:italic 500 17px "Playfair Display",serif;margin-top:6px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cyd{display:flex;gap:8px}.cyd i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--cherry)}.cyd i.on{background:var(--cherry)}
+.fsel{display:grid;gap:10px;width:100%;max-width:420px}
+.fsel select,.fsel input{width:100%;min-height:48px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;font-size:16px;color:var(--ink)}
+.brk{background:var(--blush);border-radius:14px;padding:14px 18px;max-width:420px;width:100%}
+.brk ul{margin:6px 0 0;padding-left:18px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpis div{background:var(--bg);border-radius:12px;padding:12px}
+.kpis b{display:block;font:600 22px "Playfair Display",serif;color:var(--cherry);white-space:nowrap}
+.kpis span{font-size:13px;color:var(--soft)}
+.fbar{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:11;background:var(--wine);color:#fff3ee;border-radius:999px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 26px #5c0a1455;max-width:calc(100vw - 120px)}
+.fbar b{font:600 20px "Playfair Display",serif;font-variant-numeric:tabular-nums}
+.fbar span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbar a{background:#f6e7d8;color:#5c0a14;border-radius:999px;padding:8px 14px;text-decoration:none;font-size:14px;white-space:nowrap}
+.fbar.brkb{background:#a98345}
+.fcs{background:none;border:1px solid var(--line);border-radius:999px;min-height:36px;padding:0 12px;font-size:13px;color:var(--cherry)}
+@media(max-width:980px){.fz{grid-template-columns:minmax(0,1fr)}}
 .dtask{margin-top:6px;padding-top:12px;border-top:2px dashed var(--line)}
 .dtask h4{font:600 17px "Playfair Display",serif;margin:0 0 4px}
 @media(max-width:980px){.g2,.sg{grid-template-columns:minmax(0,1fr)}.rit{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -206,6 +230,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
     <span class="grp">Executa</span>
     <a href="#captura"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5"/></svg>Caixa de entrada</a>
     <a href="#sprint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Sprint</a>
+    <a href="#foco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Foco</a>
     <a href="#tarefas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Backlog</a>
     <span class="grp">Cresce</span>
     <a href="#habitos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21c-5-3-8-7-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4-3 8-8 11z"/></svg>Hábitos</a>
@@ -286,6 +311,36 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
       <div><b>Daily</b>5 minutos antes do bloco 1: o que fiz, o que faço hoje, o que me trava.</div>
       <div><b>Review</b>Sexta, fim do bloco 2: o que foi entregue de verdade.</div>
       <div><b>Retrospectiva</b>Sábado, antes do Devocional em Casal: manter, mudar, parar.</div>
+    </div>
+  </section>
+
+  <section class="view" id="v-foco">
+    <div class="band"><div><h2>Foco</h2><div class="yr">25 minutos de foco, 5 de pausa. A cada 4 ciclos, pausa longa de 15.</div></div><div class="chips" id="fC"></div></div>
+    <div class="fz">
+      <div class="card timer">
+        <div class="tring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--blush2)" stroke-width="10"/><circle id="tP" cx="100" cy="100" r="90" fill="none" stroke="var(--cherry)" stroke-width="10" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="565.5"/></svg>
+          <div class="in"><div class="tt" id="tT">25:00</div><div class="ph" id="tPh">Pronta para começar</div><div class="tk" id="tK"></div></div></div>
+        <div class="cyd" id="cyd"></div>
+        <div class="fsel" id="fSel">
+          <select id="fTask"></select>
+          <input id="fNew" placeholder="Ou escreva o que vai executar agora" autocomplete="off">
+          <button class="btn" id="fGo">Iniciar foco</button>
+        </div>
+        <div class="brk" id="fBrk" hidden><b id="fBrkT">Pausa: levante da cadeira</b><ul><li>Banheiro e um copo de água</li><li>Alongue pescoço, ombros e costas</li><li>Olhe para longe da tela</li></ul></div>
+        <div class="tools" id="fRun" hidden style="justify-content:center">
+          <button class="btn" id="fNext" hidden>Voltar ao foco</button>
+          <button class="tbtn" id="fSkip" hidden>Pular pausa</button>
+          <button class="tbtn" id="fEnd">Finalizar</button>
+        </div>
+        <div class="tools" id="fFin" hidden style="justify-content:center;flex-direction:column">
+          <p class="small" id="fFinT" style="text-align:center"></p>
+          <div class="tools" style="justify-content:center"><button class="btn" id="fDone">Concluí a tarefa</button><button class="tbtn" id="fStop">Parar por agora</button><button class="tbtn" id="fBack">Continuar</button></div>
+        </div>
+      </div>
+      <div class="card"><h3>Seu tempo real</h3><p class="hint">Conta só o tempo em foco, do clique em iniciar até finalizar.</p>
+        <div class="kpis"><div><b id="kHoje">0 min</b><span>em foco hoje</span></div><div><b id="kPom">0</b><span>ciclos hoje</span></div><div><b id="kRit">sem dados</b><span>por ponto</span></div></div>
+        <p class="small" id="kRitT">O ritmo aparece quando você concluir tarefas usando o foco. Ele passa a estimar o tempo das próximas.</p>
+        <h4 style="font:600 18px 'Playfair Display',serif;margin:18px 0 4px">Sessões recentes</h4><div id="fHist"></div></div>
     </div>
   </section>
 
@@ -374,6 +429,7 @@ Reunião Fidel AJUBAHIA 10/12 10h: proposta de R$ 3 mil por mês como Social Sel
 </div>
 </div>
 <button class="fab" id="fab" aria-label="Capturar">+</button>
+<div class="fbar" id="fbar" hidden><b id="fbT">25:00</b><span id="fbK"></span><a href="#foco">Abrir</a></div>
 <div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
 
 <script>
@@ -443,14 +499,14 @@ const GRP=[['Trabalho','#5c0a14'],['Alvorada','#8a1226'],['Pessoal','#d8506e'],[
 const ROUT=new Set(['Exercício','Devocional','Caminhada moderada','Mãe · agenda fechada','Auditoria Umbler, Clínica IE','Pautas quentes da semana','Bloco 1 · '+B1D,'Bloco 2 · Trabalho','Bloco 2 · Alvorada com prioridade, fluxo de folhas','Criar a lista de demandas da semana à mão']);
 const H0=6,H1=22,RH=34;
 const endOf=x=>{const s=tnum(x.t);let m=/às (\d+)h(\d*)/.exec(x.s)||/até as (\d+)h(\d*)/.exec(x.b);return m?(+m[1]+(+m[2]||0)/60):s+.5};
-let S={done:{},notas:{},mine:[],bl:{},goals:{}};
+let S={done:{},notas:{},mine:[],bl:{},goals:{},fs:{},fa:null};
 try{const l=JSON.parse(localStorage.getItem('planner-mayara')||'null');if(l)S=Object.assign(S,l)}catch(e){}
-S.bl=S.bl||{};S.goals=S.goals||{};
+S.bl=S.bl||{};S.goals=S.goals||{};S.fs=S.fs||{};
 let db=null,uid=null;
 const t0=new Date();let cur=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
 if(cur<START)cur=new Date(START);if(cur>END)cur=new Date(END);
 const $=id=>document.getElementById(id);
-const view=()=>{const v=(location.hash||'#hoje').slice(1);return ['hoje','semana','mes','captura','sprint','tarefas','habitos','ciclos','ia'].includes(v)?v:'hoje'};
+const view=()=>{const v=(location.hash||'#hoje').slice(1);return ['hoje','semana','mes','captura','sprint','foco','tarefas','habitos','ciclos','ia'].includes(v)?v:'hoje'};
 const tk=()=>key(new Date());
 const fase=d=>d.getFullYear()===2027?'janeiro, trabalho reduzido':(d<new Date(2026,11,17)?'semana de aula':'férias da filha');
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -463,7 +519,7 @@ function toggle(id){S.done[id]=!S.done[id];persist('m-'+id.replace(/[^\w-]/g,'_'
 const dotc=c=>(CAT[c]||CAT.rev)[0];
 function renderHead(){
   const v=view(),d=cur;
-  const T={hoje:'Meu dia',semana:'Minha semana',mes:'Meu mês',captura:'Caixa de entrada',sprint:'Quadro do sprint',tarefas:'Backlog',habitos:'Hábitos',ciclos:'Ciclos',ia:'Usar com IA'};
+  const T={hoje:'Meu dia',semana:'Minha semana',mes:'Meu mês',captura:'Caixa de entrada',foco:'Modo foco',sprint:'Quadro do sprint',tarefas:'Backlog',habitos:'Hábitos',ciclos:'Ciclos',ia:'Usar com IA'};
   $('vt').textContent=T[v];
   $('vs').textContent=DS[d.getDay()]+', '+d.getDate()+' de '+MES[d.getMonth()]+' de '+d.getFullYear();
   $('cPrev').parentElement.style.visibility=['hoje','semana','mes','habitos','sprint'].includes(v)?'visible':'hidden';
@@ -542,7 +598,7 @@ function renderHabits(){
   $('hb').innerHTML=h;
   $('hC').innerHTML=`<span class="chip"><i style="background:var(--cherry)"></i>${T?Math.round(D/T*100):0}% de constância no mês</span>`;
 }
-function render(){renderHead();renderDay();renderWeek();renderMonth();renderMini();renderTasks();renderHabits();renderSprint();renderBacklog();renderCapC()}
+function render(){renderHead();renderDay();renderWeek();renderMonth();renderMini();renderTasks();renderHabits();renderSprint();renderBacklog();renderCapC();renderFocusStats();fTick()}
 function go(d){if(d<START)d=new Date(START);if(d>END)d=new Date(END);cur=d;render()}
 function step(dir){const v=view();
   if(v==='semana')go(add(cur,7*dir));
@@ -580,7 +636,7 @@ function metaHTML(b){return `<div class="meta"><span style="border-color:${FRC[b
 function renderCapC(){const n=Object.values(S.bl).filter(b=>b.status==='backlog').length;$('capC').innerHTML='<span class="chip"><i style="background:var(--cherry)"></i>'+n+' no backlog</span>'}
 function renderProps(){
   $('propA').hidden=!PROPS.length;
-  $('props').innerHTML=PROPS.length?PROPS.map((b,i)=>`<div class="prop">${metaHTML(b)}<h5 data-popen="${i}" style="cursor:pointer">${esc(b.titulo)}</h5>${b.historia?'<p class="small">'+esc(b.historia)+'</p>':''}${b.criterios.length?'<p class="small"><b>Pronto quando:</b> '+b.criterios.map(esc).join(' · ')+'</p>':''}${b.subs.length?'<p class="small"><b>Subtarefas:</b> '+b.subs.map(x=>esc(x.t)).join(' · ')+'</p>':''}${b.risco?'<p class="small"><b>Risco:</b> '+esc(b.risco)+'</p>':''}${b.quando?'<p class="small"><b>Sugestão:</b> '+esc(b.quando)+'</p>':''}<div class="tools" style="margin-top:8px"><span class="small">${b.status==='afazer'?'Entra no sprint desta semana':'Vai para o backlog'}</span><button class="del" data-prm="${i}" style="margin-left:auto">remover</button></div></div>`).join(''):'<p class="small">Nada para revisar agora.</p>';
+  $('props').innerHTML=PROPS.length?PROPS.map((b,i)=>`<div class="prop">${metaHTML(b)}<h5 data-popen="${i}" style="cursor:pointer">${esc(b.titulo)}</h5>${b.historia?'<p class="small">'+esc(b.historia)+'</p>':''}${b.criterios.length?'<p class="small"><b>Pronto quando:</b> '+b.criterios.map(esc).join(' · ')+'</p>':''}${b.subs.length?'<p class="small"><b>Subtarefas:</b> '+b.subs.map(x=>esc(x.t)).join(' · ')+'</p>':''}${b.risco?'<p class="small"><b>Risco:</b> '+esc(b.risco)+'</p>':''}${b.quando?'<p class="small"><b>Sugestão:</b> '+esc(b.quando)+'</p>':''}${ritmo()?'<p class="small"><b>Tempo estimado pelo seu ritmo:</b> '+fmtMin(b.pontos*ritmo())+'</p>':''}<div class="tools" style="margin-top:8px"><span class="small">${b.status==='afazer'?'Entra no sprint desta semana':'Vai para o backlog'}</span><button class="del" data-prm="${i}" style="margin-left:auto">remover</button></div></div>`).join(''):'<p class="small">Nada para revisar agora.</p>';
 }
 function renderThumbs(){$('thumbs').innerHTML=PICS.map((p,i)=>`<span><img src="${p.url}" alt="Foto ${i+1}"><button data-pic="${i}" aria-label="Remover foto">×</button></span>`).join('')}
 function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,url:c.toDataURL('image/jpeg',.6)}):rej(),'image/jpeg',q)};img.onerror=rej;img.src=u})}
@@ -629,7 +685,7 @@ ${txt||'(sem texto, veja as fotos)'}`;
 $('orgB').onclick=organize;
 $('accB').onclick=()=>{PROPS.forEach(saveTask);const n=PROPS.length;PROPS=[];PICS=[];$('capT').value='';renderThumbs();render();renderProps();$('capS').textContent=n+' tarefa(s) adicionadas. Veja no Sprint e no Backlog.'};
 $('disB').onclick=()=>{PROPS=[];renderProps()};
-function card(b){const i=COLS.indexOf(b.status);return `<div class="kc" style="--c:${FRC[b.frente]}">${metaHTML(b)}<b data-open="${esc(b.id)}">${esc(b.titulo)}</b>${b.subs.length?'<div class="small">'+b.subs.filter(x=>x.ok).length+'/'+b.subs.length+' subtarefas</div>':''}${b.foto&&/^data:image\//.test(b.foto)?'<img src="'+esc(b.foto)+'" alt="">':''}<div class="mv"><button data-mv="${esc(b.id)}" data-d="-1" ${i<=0?'disabled':''} aria-label="Voltar">‹</button><button data-mv="${esc(b.id)}" data-d="1" ${i>=3?'disabled':''} aria-label="Avançar">›</button></div></div>`}
+function card(b){const i=COLS.indexOf(b.status);return `<div class="kc" style="--c:${FRC[b.frente]}">${metaHTML(b)}<b data-open="${esc(b.id)}">${esc(b.titulo)}</b>${b.subs.length?'<div class="small">'+b.subs.filter(x=>x.ok).length+'/'+b.subs.length+' subtarefas</div>':''}${b.foto&&/^data:image\//.test(b.foto)?'<img src="'+esc(b.foto)+'" alt="">':''}${tempoTxt(b)?'<div class="small">'+tempoTxt(b)+'</div>':''}<div class="mv"><button data-mv="${esc(b.id)}" data-d="-1" ${i<=0?'disabled':''} aria-label="Voltar">‹</button>${b.status!=='feito'?'<button class="fcs" data-focus="'+esc(b.id)+'">Focar</button>':''}<button data-mv="${esc(b.id)}" data-d="1" ${i>=3?'disabled':''} aria-label="Avançar">›</button></div></div>`}
 function setStatus(b,st){b.status=st;if(st==='feito'&&!b.feitoEm)b.feitoEm=key(new Date());if(st!=='feito')b.feitoEm='';if(st!=='backlog'&&!b.sprint)b.sprint=spId(cur);if(st==='backlog')b.sprint='';saveTask(b)}
 function renderSprint(){
   const sp=spId(cur),items=Object.values(S.bl).filter(b=>b.sprint===sp&&b.status!=='backlog');
@@ -652,7 +708,7 @@ function renderBacklog(){
   const all=Object.values(S.bl);
   $('filt').innerHTML=['Todas',...FR.filter(f=>all.some(b=>b.frente===f))].map(f=>`<button class="${f===filtF?'on':''}" data-f="${esc(f)}">${esc(f)}</button>`).join('');
   const l=all.filter(b=>b.status==='backlog'&&(filtF==='Todas'||b.frente===filtF)).sort((a,b)=>MOR[a.prio]-MOR[b.prio]||(a.prazo||'9').localeCompare(b.prazo||'9'));
-  $('blList').innerHTML=l.length?l.map(b=>`<div class="blr"><div><b data-open="${esc(b.id)}">${esc(b.titulo)}</b>${metaHTML(b)}</div><button class="tbtn" data-pull="${esc(b.id)}">Puxar</button></div>`).join(''):'<p class="small">Backlog vazio. Use a caixa de entrada ou o adicionar rápido.</p>';
+  $('blList').innerHTML=l.length?l.map(b=>`<div class="blr"><div><b data-open="${esc(b.id)}">${esc(b.titulo)}</b>${metaHTML(b)}</div><span class="tools"><button class="fcs" data-focus="${esc(b.id)}">Focar</button><button class="tbtn" data-pull="${esc(b.id)}">Puxar</button></span></div>`).join(''):'<p class="small">Backlog vazio. Use a caixa de entrada ou o adicionar rápido.</p>';
 }
 function openTask(b,isProp,pi){
   const o=(arr,v,lab)=>arr.map(a=>`<option value="${esc(a)}" ${a==v?'selected':''}>${esc(lab?lab[a]:a)}</option>`).join('');
@@ -666,7 +722,7 @@ function openTask(b,isProp,pi){
   <input id="eNs" placeholder="Nova subtarefa e Enter" style="margin-top:6px">
   <div class="row"><label>Partes interessadas<input id="eI" value="${esc(b.partes)}"></label><label>Entregável<input id="eE" value="${esc(b.entrega)}"></label><label>Risco<input id="eR" value="${esc(b.risco)}"></label></div>
   ${b.quando?'<p class="small"><b>Sugestão de horário:</b> '+esc(b.quando)+'</p>':''}${b.foto&&/^data:image\//.test(b.foto)?'<img src="'+esc(b.foto)+'" alt="" style="max-width:100%;border-radius:10px;margin-top:10px">':''}
-  <p class="small">Origem: ${esc(b.origem||'texto')}</p>
+  <p class="small">Origem: ${esc(b.origem||'texto')}${tempoTxt(b)?' · '+tempoTxt(b):''}</p>
   <div class="acts"><button class="del" id="eDel">${isProp?'Remover proposta':'Excluir tarefa'}</button><div class="tools"><button class="tbtn" id="eX">Cancelar</button><button class="btn" id="eOk">Salvar</button></div></div>`;
   $('ov').classList.add('on');
   const subs=b.subs.map(x=>({...x}));
@@ -689,6 +745,76 @@ document.addEventListener('click',e=>{
   const pl=e.target.closest('[data-pull]');if(pl){const b=S.bl[pl.dataset.pull];if(b){b.sprint=spId(cur);setStatus(b,'afazer');render()}return}
   const f=e.target.closest('[data-f]');if(f){filtF=f.dataset.f;renderBacklog()}
 });
+
+const FOCO=25,PAUSA=5,LONGA=15;
+const fmtMin=m=>{m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'')};
+const mmss=ms=>{ms=Math.max(0,ms);const t=Math.ceil(ms/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+function ritmo(){const l=Object.values(S.bl).filter(b=>b.status==='feito'&&b.focoMin>0&&b.pontos);if(!l.length)return 0;return l.reduce((a,b)=>a+b.focoMin,0)/l.reduce((a,b)=>a+b.pontos,0)}
+function tempoTxt(b){const r=ritmo();let t=[];if(b.focoMin)t.push(fmtMin(b.focoMin)+' de foco real');if(r&&b.status!=='feito')t.push('estimado '+fmtMin(b.pontos*r));return t.join(' · ')}
+let audio=null,lastPh='';
+function beep(n){try{if(!audio)return;for(let i=0;i<n;i++){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=i%2?660:880;o.connect(g);g.connect(audio.destination);const t=audio.currentTime+i*.35;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.start(t);o.stop(t+.32)}}catch(e){}}
+function saveFA(){try{localStorage.setItem('planner-mayara',JSON.stringify(S))}catch(e){}if(db&&uid)db.collection('data/users/'+uid).doc('fa').set(S.fa?{...S.fa,on:true}:{on:false}).catch(()=>{})}
+function fillTasks(sel){const sp=spId(new Date()),l=Object.values(S.bl).filter(b=>b.status!=='feito').sort((a,b)=>((a.sprint===sp?0:1)-(b.sprint===sp?0:1))||MOR[a.prio]-MOR[b.prio]);
+  $('fTask').innerHTML='<option value="">Escolha a tarefa do sprint ou backlog</option>'+l.map(b=>`<option value="${esc(b.id)}" ${b.id===sel?'selected':''}>${esc(b.titulo)}${b.sprint===sp?' · sprint':''}</option>`).join('')}
+function startFocus(){
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}
+  let id=$('fTask').value;const txt=$('fNew').value.trim();
+  if(!id&&!txt){$('tPh').textContent='Escolha ou escreva a tarefa';return}
+  if(!id){const b=norm({titulo:txt.charAt(0).toUpperCase()+txt.slice(1),pontos:2},'foco');b.status='fazendo';b.sprint=spId(new Date());saveTask(b);id=b.id}
+  const b=S.bl[id];if(b.status==='backlog'||b.status==='afazer'){b.sprint=b.sprint||spId(new Date());setStatus(b,'fazendo')}
+  const n=Date.now();S.fa={id,titulo:b.titulo,ini:n,ph:'foco',phIni:n,ciclo:1,focoMs:0,feitos:0};$('fNew').value='';lastPh='foco';saveFA();render();
+}
+function advance(){const f=S.fa;if(!f)return false;let ch=false,n=Date.now();
+  for(let k=0;k<4;k++){
+    if(f.ph==='foco'&&n-f.phIni>=FOCO*60000){const e=f.phIni+FOCO*60000;f.focoMs+=FOCO*60000;f.feitos++;f.ph=f.feitos%4===0?'longa':'pausa';f.phIni=e;ch=true}
+    else if((f.ph==='pausa'||f.ph==='longa')&&n-f.phIni>=(f.ph==='longa'?LONGA:PAUSA)*60000){f.phIni=f.phIni+(f.ph==='longa'?LONGA:PAUSA)*60000;f.ph='espera';ch=true}
+    else break}
+  if(ch)saveFA();return ch}
+function fTick(){
+  const f=S.fa;$('fbar').hidden=!f||view()==='foco';
+  const cy=f?((f.feitos%4)+(f.ph==='foco'?1:0)):0;
+  $('cyd').innerHTML=[0,1,2,3].map(i=>'<i class="'+(i<(f?(f.ph==='foco'?f.feitos%4:(f.feitos%4||4)):0)?'on':'')+'"></i>').join('');
+  $('fSel').hidden=!!f;$('fRun').hidden=!f||$('fFin').dataset.on==='1';
+  if(!f){$('tT').textContent=mmss(FOCO*60000);$('tPh').textContent='Pronta para começar';$('tK').textContent='';$('tP').style.strokeDashoffset=565.5;$('fBrk').hidden=true;document.title='Planner Mayara';return}
+  if(advance())renderFocusStats();
+  if(f.ph!==lastPh){if(lastPh)beep(f.ph==='foco'?2:3);lastPh=f.ph;renderFocusStats()}
+  const n=Date.now(),dur=f.ph==='foco'?FOCO:f.ph==='longa'?LONGA:f.ph==='pausa'?PAUSA:0,rem=dur?f.phIni+dur*60000-n:0;
+  const lab=f.ph==='foco'?'Foco · ciclo '+(f.feitos+1):f.ph==='espera'?'Pausa encerrada':f.ph==='longa'?'Pausa longa':'Pausa';
+  $('tT').textContent=f.ph==='espera'?'00:00':mmss(rem);$('tPh').textContent=lab;$('tK').textContent=f.titulo;
+  $('tP').style.stroke=f.ph==='foco'?'var(--cherry)':'var(--gold)';
+  $('tP').style.strokeDashoffset=dur?565.5*(rem/(dur*60000)):0;
+  $('fBrk').hidden=f.ph==='foco';$('fBrkT').textContent=f.ph==='espera'?'Pausa acabou. Quando voltar para a cadeira, retome o foco.':f.ph==='longa'?'Pausa longa de 15 minutos: levante e respire':'Pausa de 5 minutos: levante da cadeira';
+  $('fNext').hidden=f.ph!=='espera';$('fSkip').hidden=!(f.ph==='pausa'||f.ph==='longa');
+  $('fbar').classList.toggle('brkb',f.ph!=='foco');$('fbT').textContent=f.ph==='espera'?'00:00':mmss(rem);$('fbK').textContent=lab+' · '+f.titulo;
+  document.title=(f.ph==='espera'?'Volte ao foco':mmss(rem)+' '+(f.ph==='foco'?'foco':'pausa'))+' · Planner';
+}
+setInterval(()=>{if(S.fa)fTick()},1000);
+function focusMsNow(){const f=S.fa;return f.focoMs+(f.ph==='foco'?Math.min(FOCO*60000,Date.now()-f.phIni):0)}
+function finish(concluiu){const f=S.fa;if(!f)return;const ms=focusMsNow(),min=Math.max(1,Math.round(ms/60000)),b=S.bl[f.id],n=Date.now();
+  const rec={id:uidG(),task:f.id,titulo:f.titulo,ini:f.ini,fim:n,min,ciclos:f.feitos+(f.ph==='foco'&&n-f.phIni>=60000?1:0),concluiu};
+  S.fs[rec.id]=rec;persist('f-'+rec.id,rec);
+  if(b){b.focoMin=(b.focoMin||0)+min;b.ciclos=(b.ciclos||0)+rec.ciclos;if(concluiu)setStatus(b,'feito');else saveTask(b)}
+  S.fa=null;lastPh='';saveFA();$('fFin').hidden=true;$('fFin').dataset.on='';render();
+  $('tPh').textContent=concluiu?'Concluída em '+fmtMin(b?b.focoMin:min)+' de foco':'Registrado: '+fmtMin(min);
+}
+$('fGo').onclick=startFocus;
+$('fNext').onclick=()=>{try{audio&&audio.resume()}catch(e){}const f=S.fa;f.ph='foco';f.phIni=Date.now();lastPh='foco';saveFA();fTick()};
+$('fSkip').onclick=()=>{const f=S.fa;f.ph='foco';f.phIni=Date.now();lastPh='foco';saveFA();fTick()};
+$('fEnd').onclick=()=>{const f=S.fa;if(!f)return;$('fFinT').textContent=f.titulo+': '+fmtMin(focusMsNow()/60000)+' de foco nesta sessão. A tarefa ficou pronta?';$('fFin').hidden=false;$('fFin').dataset.on='1';$('fRun').hidden=true};
+$('fBack').onclick=()=>{$('fFin').hidden=true;$('fFin').dataset.on='';fTick()};
+$('fDone').onclick=()=>finish(true);$('fStop').onclick=()=>finish(false);
+function renderFocusStats(){
+  if(!S.fa)fillTasks($('fTask').value);
+  const hk=key(new Date()),fs=Object.values(S.fs),hoje=fs.filter(f=>key(new Date(f.ini))===hk);
+  const extra=S.fa&&key(new Date(S.fa.ini))===hk?focusMsNow()/60000:0;
+  $('kHoje').textContent=fmtMin(hoje.reduce((a,f)=>a+f.min,0)+extra);$('kPom').textContent=hoje.reduce((a,f)=>a+f.ciclos,0)+(S.fa?S.fa.feitos:0);
+  const r=ritmo();$('kRit').textContent=r?fmtMin(r):'sem dados';
+  $('kRitT').textContent=r?'Cada ponto de esforço tem levado cerca de '+fmtMin(r)+' de foco. As tarefas abertas já mostram o tempo estimado.':'O ritmo aparece quando você concluir tarefas usando o foco. Ele passa a estimar o tempo das próximas.';
+  $('fHist').innerHTML=fs.sort((a,b)=>b.ini-a.ini).slice(0,8).map(f=>{const d=new Date(f.ini);return `<div class="blr"><div><b>${esc(f.titulo)}</b><div class="small">${d.getDate()}/${d.getMonth()+1} às ${d.getHours()}h${String(d.getMinutes()).padStart(2,'0')} · ${f.ciclos} ciclo${f.ciclos===1?'':'s'}${f.concluiu?' · concluída':''}</div></div><span class="chip" style="background:var(--blush)">${fmtMin(f.min)}</span></div>`}).join('')||'<p class="small">Nenhuma sessão ainda.</p>';
+  $('fC').innerHTML=S.fa?'<span class="chip"><i style="background:var(--cherry)"></i>Em foco: '+esc(S.fa.titulo)+'</span>':'';
+}
+document.addEventListener('click',e=>{const fb=e.target.closest('[data-focus]');if(fb){e.stopPropagation();if(S.fa){location.hash='foco';return}fillTasks(fb.dataset.focus);$('ov').classList.remove('on');location.hash='foco'}},true);
+
 let gt;$('goalI').addEventListener('input',e=>{const sp=spId(cur);S.goals[sp]=e.target.value;$('goalS').textContent='Salvando…';clearTimeout(gt);gt=setTimeout(()=>{persist('g-'+sp,{sp,txt:S.goals[sp]});$('goalS').textContent='Salvo'},600)});
 $('fab').onclick=()=>{location.hash='captura';setTimeout(()=>$('capT').focus(),50)};
 let dict=null,listening=false,base='';
@@ -704,7 +830,8 @@ $('addf').addEventListener('submit',e=>{e.preventDefault();const v=$('newTask').
 function dayText(d){const x=dayItems(d);return DS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+(x.fl.length?' ('+x.fl.join(', ')+')':'')+'\n'+x.it.map(i=>'- ['+(S.done[i.id]?'x':' ')+'] '+(i.t?i.t+' ':'')+i.b+(i.s?' ('+i.s+')':'')).join('\n')+(S.notas[x.k]?'\nNotas: '+S.notas[x.k]:'')}
 function fullText(){let t=$('ctx').textContent+'\n\nAGENDA DIA A DIA (x = feito)\n';for(let d=new Date(START);d<=END;d=add(d,1))t+='\n'+dayText(d)+'\n';
   t+='\nSTATUS DAS TAREFAS\n'+TASKS.map(g=>g.g+': '+g.items.map(i=>(S.done['t#'+g.g+'#'+i]?'[x] ':'[ ] ')+i).join('; ')).join('\n');
-  t+='\n\nBACKLOG SCRUM (status · prioridade · pontos · prazo)\n'+Object.values(S.bl).map(b=>'- '+b.titulo+' | '+b.frente+' | '+ST[b.status]+' | '+MO[b.prio]+' | '+b.pontos+' pts'+(b.prazo?' | prazo '+b.prazo:'')+(b.area?' | PMBOK '+b.area:'')).join('\n');
+  t+='\n\nBACKLOG SCRUM (status · prioridade · pontos · prazo)\n'+Object.values(S.bl).map(b=>'- '+b.titulo+' | '+b.frente+' | '+ST[b.status]+' | '+MO[b.prio]+' | '+b.pontos+' pts'+(b.prazo?' | prazo '+b.prazo:'')+(b.area?' | PMBOK '+b.area:'')+(b.focoMin?' | foco real '+fmtMin(b.focoMin):'')).join('\n');
+  t+='\n\nFOCO (pomodoro 25/5): '+(ritmo()?'ritmo de '+fmtMin(ritmo())+' por ponto':'sem ritmo ainda')+'\n'+Object.values(S.fs).sort((a,b)=>b.ini-a.ini).slice(0,20).map(f=>'- '+new Date(f.ini).toLocaleDateString('pt-BR')+' '+f.titulo+': '+f.min+' min de foco, '+f.ciclos+' ciclos'+(f.concluiu?' (concluída)':'')).join('\n');
   if(S.mine.length)t+='\nMinhas tarefas: '+S.mine.map(m=>(S.done[m.id]?'[x] ':'[ ] ')+m.txt).join('; ');
   return 'Você é minha assistente de planejamento. Use este planner como contexto e me ajude a priorizar e organizar a agenda.\n\n'+t}
 async function copy(txt){try{await navigator.clipboard.writeText(txt);$('copyMsg').textContent='Copiado. É só colar na IA.'}catch(e){$('copyMsg').textContent='O navegador bloqueou a cópia. Selecione o texto base ao lado e copie manualmente.'}}
@@ -715,7 +842,7 @@ render();
   const c=window.claude;if(!c||!c.use)return;
   const u=await c.use('user');db=await c.use('db');if(!db||!u)return;uid=await u.id();if(!uid)return;
   db.collection('data/users/'+uid).onSnapshot(sn=>{sn.docs.forEach(x=>{const v=x.data(),id=x.id;
-    if(id.startsWith('k-')){S.bl[v.id]=v}else if(id.startsWith('g-'))S.goals[v.sp]=v.txt;else if(id.startsWith('m-'))S.done[v.id]=v.done;else if(id.startsWith('n-'))S.notas[v.k]=v.txt;else if(id==='mine')S.mine=v.list||[]});render()},()=>{});
+    if(id.startsWith('k-')){S.bl[v.id]=v}else if(id.startsWith('f-'))S.fs[v.id]=v;else if(id==='fa'){S.fa=v.on?v:null}else if(id.startsWith('g-'))S.goals[v.sp]=v.txt;else if(id.startsWith('m-'))S.done[v.id]=v.done;else if(id.startsWith('n-'))S.notas[v.k]=v.txt;else if(id==='mine')S.mine=v.list||[]});render()},()=>{});
 }catch(e){}})();
 }
 </script>

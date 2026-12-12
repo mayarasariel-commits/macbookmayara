@@ -95,6 +95,10 @@ const paraFs = v => typeof v === "number" ? { doubleValue: v } : typeof v === "b
       }
       pg = r.nextPageToken;
     } while (pg);
+    if (ops.exportar.cad) {
+      const c = await (await fetch(`${BASE}${RAIZ}/cad/geral`, { headers: H })).json();
+      docs.push({ id: "__cad_geral", ...valor({ mapValue: { fields: c.fields || {} } }) });
+    }
     const chave = crypto.randomBytes(32), iv = crypto.randomBytes(12);
     const c = crypto.createCipheriv("aes-256-gcm", chave, iv);
     const cifra = Buffer.concat([c.update(require("zlib").gzipSync(JSON.stringify(docs))), c.final()]);

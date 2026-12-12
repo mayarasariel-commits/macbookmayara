@@ -116,7 +116,7 @@ function vSemRes(imp) {
     <div class="kpi"><span>Saídas</span><b class="num out">${R$(S.reduce((s, x) => s + x.i.valor, 0))}</b><em>${S.length} pagamentos</em></div>
     <div class="kpi"><span>Para você conferir</span><b class="num">${conf}</b><em>blocos abertos abaixo</em></div></div>
     ${blocos || '<div class="empty">Todos os movimentos colados já estavam lançados.</div>'}
-    <div class="acts2"><button id="impCancel">Descartar</button><button class="pri w" id="impApply" ${ativos.length ? "" : "disabled"}>Salvar conciliação</button></div>`;
+    <div class="acts2"><button id="impCancel">Descartar</button><button class="pri w" id="impApply" ${ativos.length && !UI.salvando ? "" : "disabled"}>${UI.salvando ? "Salvando…" : "Salvar conciliação"}</button></div>`;
 }
 function vUltimo(r) {
   return `<div class="okbox"><h3>Semana conciliada</h3><p>${r.n} movimentos salvos. Clínica Social: ${r.clin} pagamentos identificados${r.criados ? `, ${r.criados} pacientes cadastrados` : ""}${r.pend ? `, ${r.pend} possíveis pacientes novos separados` : ""}${r.naoid ? `, ${r.naoid} não identificados separados` : ""}${r.antecipados ? `, ${r.antecipados} pagamentos antecipados divididos entre os meses` : ""}.</p>
@@ -124,12 +124,29 @@ function vUltimo(r) {
 }
 
 // Substitui a aplicação antiga: vale para esta aba e para a Conciliação diária
+// Código fixo para cada movimento do extrato: o mesmo Pix sempre vira o mesmo lançamento,
+// então salvar duas vezes sobrescreve em vez de duplicar
+function idDoExtrato(i, ordem) {
+  const k = [i.data, i.tipo, (+i.valor).toFixed(2), normTxt(limparNome(i.nome)).replace(/[^a-z0-9]/g, "")].join("|");
+  let h = 5381; for (let j = 0; j < k.length; j++) h = ((h * 33) ^ k.charCodeAt(j)) >>> 0;
+  return `x-${i.data}-${i.tipo}-${h.toString(36)}-${ordem}`;
+}
 async function aplicarImp() {
-  const imp = UI.imp; if (!imp) return;
+  const imp = UI.imp; if (!imp || UI.salvando) return;
+  UI.salvando = true;
   const b = $("#impApply"); if (b) { b.disabled = true; b.textContent = "Salvando…"; }
+  try { await salvarImp(imp); } finally { UI.salvando = false; }
+}
+async function salvarImp(imp) {
   const r = { n: 0, clin: 0, criados: 0, pend: 0, naoid: 0, comps: new Set() }; let cadMudou = false;
+  // Confere de novo, na hora de salvar, o que já está gravado: a leitura do extrato pode ter ficado velha
+  const existentes = L.filter(x => x.status === "realizado"), usados = new Set(), ordem = {};
+  const jaGravado = i => existentes.find(x => !usados.has(x.id) && x.tipo === i.tipo && x.data === i.data && Math.abs(x.valor - i.valor) < 0.005 &&
+    (!x.pessoa || mesmoFavorecido(i.nome, x.pessoa)));
+  for (const i of imp.itens) if (i.match) usados.add(i.match.id);
   for (const i of imp.itens) {
     if (i.acao === "ja") continue;
+    if (i.acao === "novo") { const x = jaGravado(i); if (x) { usados.add(x.id); continue; } }
     const f = destino(i); if (f.mudou) cadMudou = true; if (f.criado) r.criados++;
     const clin = f.cat === "Clínica Social";
     const nm = clin && f.pacId ? mesesDe(i) : 1;
@@ -138,9 +155,9 @@ async function aplicarImp() {
     let ok = false;
     if (i.acao === "conc") ok = await W(i.match.id, { conc: true, ...base });
     else if (i.acao === "prev") ok = await W(i.match.id, { status: "realizado", conc: true, data: i.data, mes: i.data.slice(0, 7), pessoa: i.match.pessoa || i.nome, pagoEm: i.data, ...base });
-    else ok = await W(novoId(), { data: i.data, mes: i.data.slice(0, 7), tipo: i.tipo, desc: f.criado ? "Paciente clínica social" : i.desc, pessoa: i.nome, operacao: i.operacao, valor: i.valor,
+    else { const k = idDoExtrato(i, 0).slice(0, -2); ordem[k] = (ordem[k] || 0) + 1; ok = await W(idDoExtrato(i, ordem[k]), { data: i.data, mes: i.data.slice(0, 7), tipo: i.tipo, desc: f.criado ? "Paciente clínica social" : i.desc, pessoa: i.nome, operacao: i.operacao, valor: i.valor,
       metodo: metodoDe(i.operacao), status: "realizado", conc: true, origem: "importacao", aprov: "", obs: i.aviso || "", criadoEm: new Date().toISOString(),
-      ...(contas() ? { conta: contaConc(i.data.slice(0, 7)) } : {}), ...base }, true);
+      ...(contas() ? { conta: contaConc(i.data.slice(0, 7)) } : {}), ...base }, true); }
     if (!ok) continue;
     r.n++;
     if (clin) { r.comps.add(i.comp); if (f.pacId) r.clin++; else r.pend++; }

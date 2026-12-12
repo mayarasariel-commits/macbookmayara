@@ -313,7 +313,7 @@ function vImp(imp) {
   const n = { conc: 0, prev: 0, novo: 0, ja: 0 }; imp.itens.forEach(i => n[i.acao]++);
   const lab = { conc: '<span class="chip acc">Conciliar</span>', prev: '<span class="chip acc">Baixar previsto</span>', novo: '<span class="chip warn">Novo</span>', ja: '<span class="chip ok">Já conciliado</span>' };
   return `<div style="margin-top:16px"><div class="ph"><div><h3>Resultado da leitura</h3><p>${imp.itens.length} movimentos · ${n.novo} novos · ${n.conc + n.prev} já lançados para conferir · ${n.ja} já conciliados${Object.keys(imp.saldos).length ? ` · ${Object.keys(imp.saldos).length} saldos do dia` : ""}</p></div>
-  <div style="display:flex;gap:8px"><button id="impCancel">Descartar</button><button class="pri w" id="impApply">Aplicar ${n.novo + n.conc + n.prev} movimentos</button></div></div>
+  <div style="display:flex;gap:8px"><button id="impCancel">Descartar</button><button class="pri w" id="impApply" ${UI.salvando ? "disabled" : ""}>${UI.salvando ? "Salvando…" : `Aplicar ${n.novo + n.conc + n.prev} movimentos`}</button></div></div>
   <div class="tblwrap"><table><thead><tr><th>Data</th><th>Movimento</th><th>Categoria</th><th>Ação</th><th class="r">Valor</th></tr></thead><tbody>
   ${imp.itens.map((i, k) => `<tr class="${i.acao === "novo" && i.revisar ? "rev" : ""}"><td class="num">${dBR(i.data)}</td><td><div class="who">${esc(i.nome)}<small>${esc(i.operacao)}</small></div></td>
    <td>${i.acao === "novo" ? `<select data-ic="${k}">${catOpts(i.tipo, i.cat)}</select>` : esc(i.match ? i.match.cat : "")}</td><td>${lab[i.acao]}</td><td class="r num ${i.tipo === "E" ? "in" : "out"}">${i.tipo === "E" ? "+" : "−"} ${R$(i.valor)}</td></tr>`).join("")}

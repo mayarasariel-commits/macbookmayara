@@ -202,6 +202,7 @@ function vClin() {
     <div class="kpi"><span>Pacientes pagos</span><b class="num">${nPag} de ${lin.length - nCanc}</b><em>${nSem} sem pagamento${nCanc ? ` · ${nCanc} cancelados` : ""}</em></div>
     <div class="kpi"><span>Para resolver</span><b class="num">${ni.length}</b><em>não identificados e possíveis novos</em></div>
     <div class="kpi"><span>Terapeutas (${cl.p.terapeutas}%)</span><b class="num">${R$(cl.ter)}</b><em>SOBAB ${R$(cl.sobab)} · poupança ${R$(cl.poup)}</em></div></div>
+  ${vPlanilha(m)}
   ${ni.length ? `<div class="panel"><div class="ph"><div><h2>Para resolver em ${mesNome(m)}</h2><p>Pagamentos separados na conciliação. Ao escolher o paciente, o sistema aprende quem paga por ele.</p></div></div>
     <div class="tblwrap"><table><thead><tr><th>Data</th><th>Quem pagou</th><th>Situação</th><th>Destino</th><th class="r">Valor</th></tr></thead><tbody>
     ${ni.map(x => `<tr class="rev"><td class="num">${dBR(x.data)}</td><td><div class="who">${esc(x.pessoa || x.desc)}<small>${esc(x.operacao || "")}</small></div></td>
@@ -477,25 +478,144 @@ function dadosResumo(m) {
   };
 }
 
+// ---------- Fechamento: conferência com a planilha dos terapeutas ----------
+const terapeutasConhecidos = () => [...new Set([...pacs().map(p => p.terapeuta), ...(CAD.terapeutasExtra || []), ...(CAD.repasses || []).map(r => r.nome)].filter(Boolean))];
+function lerPlanilha(texto) {
+  const plan = parsePlanilhaClinica(texto, terapeutasConhecidos());
+  if (!plan.pacientes.length && !plan.terapeutas.length) { toast("Não reconheci a planilha. Copie as colunas do Google Planilhas ou envie o PDF."); return; }
+  UI.plan = plan; toast(`${plan.pacientes.length} pacientes e ${plan.terapeutas.length} terapeutas lidos da planilha`); render();
+}
+function casarPlanilha(plan, m) {
+  const limpo = s => nomeDoRotulo(String(s || "").replace(/\([^)]*\)/g, " "));
+  const superv = s => /superv/i.test(s || ""), gm = s => /^\s*gm\b/i.test(s || "");
+  const ativo = p => !(p.fim && p.fim < m) && !(p.inicio && p.inicio > m);
+  const lin = linhasClin(m), porPac = {}; lin.forEach(x => { porPac[x.p.id] = x; });
+  const usados = new Set();
+  const linhas = plan.pacientes.map(l => {
+    const cands = pacs().filter(p => !usados.has(p.id)).map(p => {
+      const nomes = [p.nome, ...(p.apelidos || [])].map(limpo);
+      let sc = Math.max(...nomes.map(n => Math.max(scoreNome(l.nome, n), scoreNome(n, l.nome))));
+      if (!sc) return { p, sc };
+      if (superv(l.rotulo)) sc += superv(p.nome) ? 70 : -10;
+      if (gm(p.nome) && !gm(l.rotulo)) sc -= 40;
+      if (ativo(p)) sc += 3;
+      return { p, sc };
+    }).filter(x => x.sc >= 30).sort((a, b) => b.sc - a.sc);
+    const top = cands[0], duvida = !top || top.sc < 50 || (cands[1] && cands[1].sc === top.sc);
+    if (top) usados.add(top.p.id);
+    let banco = 0, pg = [];
+    if (top && porPac[top.p.id]) { banco = porPac[top.p.id].rec; pg = porPac[top.p.id].pg; }
+    else if (!top) { // fora do cadastro: procura o Pix pelo nome de quem pagou
+      pg = L.filter(x => x.tipo === "E" && x.status === "realizado" && ["Clínica Social", "Não identificado"].includes(x.cat) && valorNaComp(x, m) > 0 && scoreNome(x.pessoa, l.nome) >= 50);
+      banco = pg.reduce((t, x) => t + valorNaComp(x, m), 0);
+    }
+    const dif = Math.round((banco - l.valor) * 100) / 100;
+    const st = !top ? (banco ? "fora" : "foraSem") : Math.abs(dif) < 0.01 ? "ok" : !banco ? "sem" : dif < 0 ? "menos" : "mais";
+    return { l, p: top && top.p, duvida: !!top && duvida, banco, pg, dif, st };
+  });
+  // Segunda volta: linha sem par e paciente que pagou sem estar na planilha, com o mesmo primeiro nome
+  for (const x of linhas.filter(x => !x.p)) {
+    const c = lin.filter(y => y.rec > 0 && !usados.has(y.p.id) && [y.p.nome, ...(y.p.apelidos || [])].some(n => scoreNome(x.l.nome, limpo(n)) >= 30 || scoreNome(limpo(n), x.l.nome) >= 30));
+    if (c.length !== 1) continue;
+    const y = c[0]; usados.add(y.p.id);
+    Object.assign(x, { p: y.p, duvida: true, banco: y.rec, pg: y.pg, dif: Math.round((y.rec - x.l.valor) * 100) / 100 });
+    x.st = Math.abs(x.dif) < 0.01 ? "ok" : x.dif < 0 ? "menos" : "mais";
+  }
+  const fora = lin.filter(x => x.rec > 0 && !usados.has(x.p.id));
+  return { linhas, fora };
+}
+function vPlanilha(m) {
+  const plan = UI.plan;
+  const entrada = `<div class="drop"><b>Planilha dos terapeutas</b>
+    <p class="muted" style="margin:4px 0 8px">Envie o PDF da planilha do mês ou copie as colunas no Google Planilhas e cole aqui. O sistema compara cada paciente com o que entrou no banco.</p>
+    <textarea id="planTxt" placeholder="Cole aqui as colunas da planilha (Terapeuta, Trabalho, Horas, Valor, Total horas, Total sem desconto, Total a receber, Poupança, SOBAB)"></textarea>
+    <div class="acts2"><label class="btn w" style="cursor:pointer">${UI.planBusy ? "Lendo o PDF…" : "Enviar o PDF da planilha"}<input type="file" id="planPdf" accept="application/pdf,.pdf" hidden></label><button class="pri" id="planGo">Conferir texto colado</button></div></div>`;
+  if (!plan) return `<details class="panel" ${UI.planAberto ? "open" : ""} id="planBox"><summary style="cursor:pointer"><b>Fechamento do mês: conferir com a planilha dos terapeutas</b> <span class="muted">· compara cada paciente com o banco e prepara os repasses</span></summary><div style="margin-top:12px">${entrada}</div></details>`;
+  const comp = plan.mes || m, r = casarPlanilha(plan, comp), cl = clinica(comp);
+  const somaPlan = plan.pacientes.reduce((t, x) => t + x.valor, 0), somaBanco = r.linhas.reduce((t, x) => t + x.banco, 0) + r.fora.reduce((t, x) => t + x.rec, 0);
+  const ST = { ok: ['ok', "Confere"], menos: ['bad', "Banco recebeu menos"], mais: ['warn', "Banco recebeu mais"], sem: ['bad', "Não entrou no banco"], fora: ['warn', "Fora do cadastro (achei o Pix)"], foraSem: ['bad', "Fora do cadastro e sem Pix"] };
+  const ordem = { sem: 0, foraSem: 1, menos: 2, mais: 3, fora: 4, ok: 5 };
+  const rows = [...r.linhas].sort((a, b) => ordem[a.st] - ordem[b.st]);
+  const aConf = r.linhas.filter(x => x.st !== "ok").length + r.fora.length;
+  const reps = (CAD.repasses || []).filter(x => x.comp === comp);
+  const devido = nome => { const x = reps.find(y => normTxt(y.nome) === normTxt(nome) || scoreNome(y.nome, nome) >= 50); return x ? +x.devido : null; };
+  const totH = plan.terapeutas.reduce((t, x) => t + x.horas, 0), base = plan.terapeutas.reduce((t, x) => t + x.semDesconto, 0);
+  const pct = (CAD.clinica || {}).terapeutas || 85;
+  return `<div class="panel" id="planBox"><div class="ph"><div><h2>Fechamento de ${mesNome(comp)}: planilha dos terapeutas × banco</h2>
+    <p>Pagamentos de ${dBR(janela(comp)[0])} a ${dBR(janela(comp)[1])}.${plan.mes && plan.mes !== m ? ` Mostrando a competência da planilha (${mesNome(comp)}).` : ""}</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="planCopiar">Copiar diferenças</button><button id="planLimpar">Conferir outra planilha</button></div></div>
+    <div class="kpis"><div class="kpi"><span>Planilha (soma dos pacientes)</span><b class="num">${R$(somaPlan)}</b><em>${plan.pacientes.length} linhas com valor</em></div>
+      <div class="kpi"><span>Entrou no banco</span><b class="num in">${R$(cl.bruto)}</b><em>pacientes da competência</em></div>
+      <div class="kpi"><span>Diferença banco menos planilha</span><b class="num ${Math.abs(cl.bruto - somaPlan) < 0.01 ? "" : "out"}">${R$(cl.bruto - somaPlan)}</b><em>${Math.abs(cl.bruto - somaPlan) < 0.01 ? "fecha" : "ver linhas abaixo"}</em></div>
+      <div class="kpi"><span>Para conferir</span><b class="num">${aConf}</b><em>linhas com diferença</em></div></div>
+    ${plan.total && plan.total.valor != null && Math.abs(plan.total.valor - somaPlan) >= 0.01 ? `<p class="aviso" style="margin:0 0 12px">A linha Total da planilha informa ${R$(plan.total.valor)}, mas as linhas dos pacientes somam ${R$(somaPlan)}. Confira a fórmula do total na planilha.</p>` : ""}
+    <div class="tblwrap"><table><thead><tr><th>Na planilha</th><th>Paciente no sistema</th><th>Terapeuta</th><th class="r">Planilha</th><th class="r">Banco</th><th class="r">Diferença</th><th>Pagamentos</th><th>Situação</th></tr></thead><tbody>
+    ${rows.map(x => `<tr class="${x.st === "ok" ? "" : "rev"}"><td>${esc(x.l.rotulo)}</td><td>${x.p ? esc(x.p.nome) + (x.duvida ? ' <span class="chip warn">confira</span>' : "") : '<span class="muted">não encontrado</span>'}</td><td class="muted">${esc(x.p ? x.p.terapeuta || "" : "")}</td>
+      <td class="r num">${R$(x.l.valor)}</td><td class="r num">${x.banco ? R$(x.banco) : "–"}</td><td class="r num ${x.dif < 0 ? "out" : x.dif > 0 ? "in" : ""}">${Math.abs(x.dif) < 0.01 ? "–" : R$(x.dif)}</td>
+      <td><div class="who">${x.pg.map(g => `<span>${dBR(g.data)} · ${R$(valorNaComp(g, comp))}${x.p && scoreNome(g.pessoa, x.p.nome) ? "" : ` <small>por ${esc(g.pessoa)}</small>`}</span>`).join("") || "–"}</div></td>
+      <td><span class="chip ${ST[x.st][0]}">${ST[x.st][1]}</span></td></tr>`).join("")}
+    ${r.fora.map(x => `<tr class="rev"><td class="muted">não está na planilha</td><td>${esc(x.p.nome)}</td><td class="muted">${esc(x.p.terapeuta || "")}</td><td class="r num">–</td><td class="r num">${R$(x.rec)}</td><td class="r num in">${R$(x.rec)}</td>
+      <td><div class="who">${x.pg.map(g => `<span>${dBR(g.data)} · ${R$(valorNaComp(g, comp))}</span>`).join("")}</div></td><td><span class="chip warn">Pagou e não está na planilha</span></td></tr>`).join("")}
+    </tbody><tfoot><tr><td colspan="3">${rows.length + r.fora.length} linhas</td><td class="r num">${R$(somaPlan)}</td><td class="r num">${R$(somaBanco)}</td><td colspan="3"></td></tr></tfoot></table></div>
+    ${naoIdent(comp).length ? `<p class="muted" style="margin:10px 0 0">Há ${naoIdent(comp).length} pagamentos da competência ainda sem paciente (${R$(naoIdent(comp).reduce((t, x) => t + x.valor, 0))}), no quadro "Para resolver" acima. Ao escolher o paciente, eles entram nesta conferência.</p>` : ""}
+    ${plan.terapeutas.length ? `<h3 style="margin:20px 0 8px">Repasse por terapeuta (rateio por horas da planilha)</h3>
+    <p class="muted" style="margin:0 0 8px">A planilha rateia ${R$(base)} por ${totH} horas. Pelo que entrou no banco (${R$(cl.bruto)}), cada hora vale ${R$(totH ? cl.bruto / totH : 0)}, e os ${pct}% dos terapeutas somariam ${R$(cl.bruto * pct / 100)}.</p>
+    <div class="tblwrap"><table><thead><tr><th>Terapeuta</th><th class="r">Horas</th><th class="r">A receber (planilha)</th><th class="r">Pelo banco</th><th class="r">Devido no sistema</th></tr></thead><tbody>
+    ${plan.terapeutas.map(t => { const d = devido(t.nome); return `<tr><td>${esc(t.nome)}</td><td class="r num">${t.horas}</td><td class="r num">${R$(t.receber)}</td><td class="r num">${R$(totH ? Math.round(cl.bruto * t.horas / totH * pct) / 100 : 0)}</td><td class="r num">${d == null ? "–" : R$(d)}</td></tr>`; }).join("")}
+    </tbody><tfoot><tr><td>Total</td><td class="r num">${totH}</td><td class="r num">${R$(plan.terapeutas.reduce((t, x) => t + x.receber, 0))}</td><td class="r num">${R$(cl.bruto * pct / 100)}</td><td class="r num">${R$(reps.reduce((t, x) => t + (+x.devido || 0), 0))}</td></tr></tfoot></table></div>
+    ${canWrite ? `<div class="acts2"><button class="pri w" id="planRep">Usar "A receber" da planilha como devido dos repasses de ${mesNome(comp)}</button></div>
+    <p class="muted" style="margin:6px 0 0;font-size:.82rem">Depois, em Contas a pagar de ${mesNome(addMes(comp, 1))}, o botão "Gerar repasses dos terapeutas" cria um pagamento para cada um com esses valores.</p>` : ""}` : ""}</div>`;
+}
+async function usarRepassesDaPlanilha() {
+  const plan = UI.plan; if (!plan) return;
+  const comp = plan.mes || UI.mes;
+  CAD.repasses = [...(CAD.repasses || []).filter(r => r.comp !== comp), ...plan.terapeutas.filter(t => t.nome && t.receber > 0).map(t => ({ comp, nome: t.nome, devido: Math.round(t.receber * 100) / 100 }))];
+  try { await db.doc("cad/geral").set(CAD); toast(`Valores devidos de ${mesNome(comp)} salvos para ${plan.terapeutas.filter(t => t.receber > 0).length} terapeutas`); render(); }
+  catch (e) { toast(semPermissao(e) ? "Seu acesso não permite alterar cadastros." : "Não foi possível salvar."); }
+}
+function diferencasPlanilha() {
+  const plan = UI.plan, comp = plan.mes || UI.mes, r = casarPlanilha(plan, comp);
+  const ls = [["Paciente na planilha", "Paciente no sistema", "Planilha", "Banco", "Diferença", "Situação"].join("\t")];
+  for (const x of r.linhas.filter(x => x.st !== "ok")) ls.push([x.l.rotulo, x.p ? x.p.nome : "", x.l.valor.toFixed(2).replace(".", ","), x.banco.toFixed(2).replace(".", ","), x.dif.toFixed(2).replace(".", ","), x.st].join("\t"));
+  for (const x of r.fora) ls.push(["(não está na planilha)", x.p.nome, "0,00", x.rec.toFixed(2).replace(".", ","), x.rec.toFixed(2).replace(".", ","), "pagou e não está na planilha"].join("\t"));
+  return ls.join("\n");
+}
+document.addEventListener("change", async e => {
+  if (e.target.id !== "planPdf" || !e.target.files || !e.target.files[0]) return;
+  UI.planBusy = true; render();
+  try { lerPlanilha(await textoDoPdf(e.target.files[0], true)); } catch (err) { toast("Não consegui abrir esse PDF. Copie as colunas da planilha e cole."); }
+  UI.planBusy = false; render();
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button,summary"); if (!b) return;
+  if (b.id === "planGo") { lerPlanilha($("#planTxt").value); return; }
+  if (b.id === "planLimpar") { UI.plan = null; UI.planAberto = true; render(); return; }
+  if (b.id === "planRep") { await usarRepassesDaPlanilha(); return; }
+  if (b.id === "planCopiar") { await copiar(diferencasPlanilha(), "Diferenças copiadas. Cole numa planilha ou no WhatsApp."); return; }
+  if (b.tagName === "SUMMARY" && b.parentElement && b.parentElement.id === "planBox") UI.planAberto = !b.parentElement.open;
+});
+
 // ---------- Leitura do PDF do extrato (pdf.js) ----------
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
 function carregarScript(src) {
   return new Promise((ok, erro) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = erro; document.head.appendChild(sc); });
 }
 // Remonta as linhas do PDF pela posição do texto; colunas separadas por tabulação
-async function textoDoPdf(file) {
+async function textoDoPdf(file, recuo) {
   if (!window.pdfjsLib) { await carregarScript(PDFJS + "pdf.min.js"); window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; }
   const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
   const linhas = [];
   for (let n = 1; n <= pdf.numPages; n++) {
     const tc = await (await pdf.getPage(n)).getTextContent();
     const its = tc.items.filter(i => i.str && i.str.trim()).map(i => ({ x: i.transform[4], y: i.transform[5], w: i.width, s: i.str })).sort((a, b) => b.y - a.y || a.x - b.x);
+    const minX = its.length ? Math.min(...its.map(i => i.x)) : 0;
     const grupos = [];
     for (const i of its) { const g = grupos[grupos.length - 1]; if (g && Math.abs(g.y - i.y) < 3) g.its.push(i); else grupos.push({ y: i.y, its: [i] }); }
     for (const g of grupos) {
       g.its.sort((a, b) => a.x - b.x); let out = "", fim = null;
       for (const i of g.its) { if (fim !== null) out += i.x - fim > 6 ? "\t" : " "; out += i.s; fim = i.x + i.w; }
-      linhas.push(out.trim());
+      // recuo: linha que não começa na margem ganha uma tabulação na frente (planilha com células mescladas)
+      linhas.push((recuo && g.its[0].x - minX > 20 ? "\t" : "") + out.trim());
     }
   }
   return linhas.join("\n");

@@ -1,0 +1,4 @@
+{
+ "descricao": "Diagnóstico 12/12/2026: exporta, criptografados, os lançamentos para conferir a planilha dos terapeutas de novembro com o banco. Não altera nada.",
+ "exportar": { "de": "2026-01-01", "ate": "2026-12-31" }
+}

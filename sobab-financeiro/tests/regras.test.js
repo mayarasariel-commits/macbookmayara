@@ -116,3 +116,21 @@ test("nome sem o tipo da operação colado na frente", () => {
   assert.equal(R.mesmoFavorecido("Pgto QR Code Pix FORNECEDOR XPTO INTERME …", "FORNECEDOR XPTO INTERMEDIACAO LTDA"), true);
   assert.equal(R.mesmoFavorecido("Pgto QR Code Pix FORNECEDOR XPTO …", "Pgto QR Code Pix MERCADO ABC …"), false);
 });
+
+test("planilha dos terapeutas: pacientes, totais por terapeuta e mês", () => {
+  const txt = [
+    "                            novembro 2026",
+    "Terapeuta/supervisor   Trabalho   Horas   Valor   Total horas   Total sem desconto   Total a Receber   Poupança   SOBAB",
+    "                       Grupo: Paciente Um            R$ 200,00",
+    "Dora Modelo            Supervisão Ana Paula   2       R$ 230,00        6          R$ 300,00      R$ 255,00         R$ 15,00     R$ 30,00",
+    "                       Reunião Clínica         1",
+    "                       Carlos Ficticio *               R$ 150,00",
+    "Elisa Amostra          Paciente Ind. Bruna Exemplo   4   R$ 100,00     4    R$ 200,00   R$ 170,00   R$ 10,00   R$ 20,00",
+    "                                           Total                 11    R$ 680,00            10 R$ 500,00       R$ 425,00    R$ 25,00 R$ 50,00"
+  ].join("\n");
+  const p = R.parsePlanilhaClinica(txt, ["Dora Modelo", "Elisa Amostra"]);
+  assert.equal(p.mes, "2026-11");
+  assert.deepEqual(p.pacientes.map(x => [x.nome, x.valor]), [["Paciente Um", 200], ["Ana Paula", 230], ["Carlos Ficticio", 150], ["Bruna Exemplo", 100]]);
+  assert.deepEqual(p.terapeutas.map(t => [t.nome, t.horas, t.receber]), [["Dora Modelo", 6, 255], ["Elisa Amostra", 4, 170]]);
+  assert.equal(p.total.valor, 680); assert.equal(p.total.receber, 425);
+});

@@ -273,4 +273,57 @@ function classificarSaida(it, cad) {
 // Destino inicial na conferência
 function destIni(c) { return c.grupo === "clinica" ? "p:" + c.pacId : c.grupo === "novo" ? "pend" : "cat:" + c.cat; }
 
-if (typeof module !== "undefined") module.exports = { CATS, GRUPO_S, NEUTRAS, DEFAULT_CAD, parseExtrato, classificar, classificarSaida, regraBate, destIni, compDe, acharPaciente, scoreNome, metodoDe, nomeBate, normTxt, mesmoFavorecido };
+// ---------- Planilha mensal dos terapeutas (Clínica Social) ----------
+// Lê o texto da planilha (copiado do Google Planilhas ou tirado do PDF) e devolve:
+// pacientes: [{ rotulo, nome, valor }]  — linhas com valor recebido por paciente
+// terapeutas: [{ nome, horas, semDesconto, receber, poupanca, sobab }] — linha de totais de cada terapeuta
+// mes: "AAAA-MM" do cabeçalho, quando houver
+const MESES_PT = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+function nomeDoRotulo(r) {
+  return String(r || "").replace(/\*/g, " ").replace(/\((cotista|cf\.[^)]*)\)/gi, " ")
+    .replace(/^\s*(grupo\s*(terap[eê]utico|psicoterap[eê]utico)?\s*:?|supervis[aã]o\s*:?|supervisionand[oa]s?\s*\d*\s*:?|paciente\s+ind\.?\s*:?|gm\s+)\s*/i, "")
+    .replace(/\s+/g, " ").trim();
+}
+function parsePlanilhaClinica(txt, conhecidos) {
+  const RE_M = /R\$\s*-?\s*[\d.]*\d,\d{2}/g;
+  const n = s => brl2n(s.replace(/R\$|\s/g, ""));
+  const out = { pacientes: [], terapeutas: [], mes: "", total: null };
+  const cab = normTxt(txt).match(new RegExp("(" + MESES_PT.join("|") + ")\\s+(20\\d\\d)"));
+  if (cab) out.mes = `${cab[2]}-${String(MESES_PT.indexOf(cab[1]) + 1).padStart(2, "0")}`;
+  // nomes de terapeutas já conhecidos ajudam quando o nome e o trabalho vêm separados por um espaço só
+  const conh = (conhecidos || []).filter(Boolean).map(c => ({ c, k: normTxt(c) })).sort((a, b) => b.k.length - a.k.length);
+  const separar = t => { const k = normTxt(t); const h = conh.find(x => k.startsWith(x.k + " ")); return h ? [t.slice(0, h.c.length).trim(), t.slice(h.c.length).trim()] : [t]; };
+  const nomes = [], totais = [];
+  for (const linha of String(txt || "").split(/\r?\n/)) {
+    if (!linha.trim()) continue;
+    const monies = (linha.match(RE_M) || []).map(n);
+    const antes = monies.length ? linha.split(RE_M)[0] : linha;
+    const recuo = /^\s/.test(linha); // sem recuo: a primeira coluna é o nome do terapeuta (célula mesclada)
+    let textos = antes.split(/\t| {2,}/).map(c => c.trim()).filter(c => c && !/^\d+$/.test(c));
+    if (!recuo && textos.length) textos = [...separar(textos[0]), ...textos.slice(1)];
+    if (/^(total|entrada )/i.test(normTxt(antes).trim())) {
+      if (/^total/i.test(normTxt(antes).trim()) && monies.length >= 4) out.total = { valor: monies.length >= 5 ? monies[0] : null, semDesconto: monies[monies.length - 4], receber: monies[monies.length - 3] };
+      continue;
+    }
+    if (/^cabe|terapeuta\/supervisor/i.test(normTxt(linha).trim())) continue;
+    const temNome = !recuo && textos.length > 0 && !/^(total|entrada|terapeuta)/i.test(textos[0]);
+    if (temNome) nomes.push(textos[0]);
+    const rot = temNome ? textos.slice(1) : textos;
+    if (monies.length >= 4) {
+      const resto = linha.slice(linha.search(RE_M)).split(RE_M).map(x => x.trim());
+      const totH = resto.find(x => /^\d+$/.test(x));
+      const ints = antes.split(/\t| {2,}|\s/).filter(c => /^\d+$/.test(c)).map(Number);
+      const t = monies.slice(-4);
+      totais.push({ horas: totH != null ? +totH : (ints.length ? ints[ints.length - 1] : 0), semDesconto: t[0], receber: t[1], poupanca: t[2], sobab: t[3] });
+      if (monies.length >= 5 && rot.length) out.pacientes.push({ rotulo: rot[0], nome: nomeDoRotulo(rot[0]), valor: monies[0] });
+    } else if (monies.length === 1 && rot.length) {
+      const r = rot[rot.length - 1];
+      out.pacientes.push({ rotulo: r, nome: nomeDoRotulo(r), valor: monies[0] });
+    }
+  }
+  // cada bloco tem um nome e uma linha de totais, na mesma ordem
+  out.terapeutas = totais.map((t, k) => ({ nome: nomes[k] || "", ...t }));
+  return out;
+}
+
+if (typeof module !== "undefined") module.exports = { CATS, GRUPO_S, NEUTRAS, DEFAULT_CAD, parseExtrato, classificar, classificarSaida, regraBate, destIni, compDe, acharPaciente, scoreNome, metodoDe, nomeBate, normTxt, mesmoFavorecido, parsePlanilhaClinica, nomeDoRotulo };

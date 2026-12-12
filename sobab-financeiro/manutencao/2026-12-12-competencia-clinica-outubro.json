@@ -1,0 +1,68 @@
+{
+ "descricao": "Clínica Social: pagamentos feitos de 16/10 a 15/11 estavam gravados com competência novembro. Pela regra do corte (até o dia 15 conta para o mês anterior) eles são de outubro. Só muda a competência; valores e saldo não mudam.",
+ "ajustar": [
+  {
+   "id": "imp-2026-10-17-01",
+   "h": "203b71a54b8b2a2c",
+   "set": {
+    "comp": "2026-10"
+   }
+  },
+  {
+   "id": "imp-2026-11-03-07",
+   "h": "3aae9c4a60ef9276",
+   "set": {
+    "comp": "2026-10"
+   }
+  },
+  {
+   "id": "imp-2026-11-03-08",
+   "h": "318e0e15dd236a61",
+   "set": {
+    "comp": "2026-10"
+   }
+  },
+  {
+   "id": "imp-2026-11-04-02",
+   "h": "d4c9b7970af9b022",
+   "set": {
+    "comp": "2026-10"
+   }
+  },
+  {
+   "id": "imp-2026-11-06-01",
+   "h": "47f3ff6d04fab1c2",
+   "set": {
+    "comp": "2026-10"
+   }
+  },
+  {
+   "id": "imp-2026-11-06-02",
+   "h": "a6630d94b1d9e030",
+   "set": {
+    "comp": "2026-10"
+   }
+  },
+  {
+   "id": "imp-2026-11-10-05",
+   "h": "6fb2df0c05f632b2",
+   "set": {
+    "comp": "2026-10"
+   }
+  },
+  {
+   "id": "imp-2026-11-10-09",
+   "h": "3cc17fdbc40d40cb",
+   "set": {
+    "comp": "2026-10"
+   }
+  },
+  {
+   "id": "imp-2026-11-11-01",
+   "h": "89d6d9048e4f1467",
+   "set": {
+    "comp": "2026-10"
+   }
+  }
+ ]
+}

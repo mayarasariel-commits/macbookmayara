@@ -1,0 +1,19 @@
+{
+ "descricao": "Desfaz 2026-12-12-clinica-quitou-outubro: os dois pagamentos ficam em novembro. Um deles se refere a outubro, mas o repasse ao terapeuta é feito no mês em que o pagamento entrou.",
+ "ajustar": [
+  {
+   "id": "co-2026-11-21-01",
+   "h": "6bc008a9c5d81030",
+   "set": {
+    "comp": "2026-11"
+   }
+  },
+  {
+   "id": "mmxf7umtaqxdu",
+   "h": "090366487a99a361",
+   "set": {
+    "comp": "2026-11"
+   }
+  }
+ ]
+}

@@ -75,5 +75,6 @@ jobs:
       - name: Conferir o site publicado
         if: steps.seg.outputs.ok == 'true'
         run: |
-          curl -fsS https://financeiro-sobab-5b4f6.web.app/js/app.js | cmp -s - site/js/app.js
+          # o site novo pode levar alguns segundos para chegar ao endereço
+          for t in 1 2 3 4 5 6; do curl -fsS -H "Cache-Control: no-cache" https://financeiro-sobab-5b4f6.web.app/js/app.js | cmp -s - site/js/app.js && break; [ $t = 6 ] && exit 1; sleep 10; done
           echo "Site publicado: o app.js no ar é igual ao do main." >> "$GITHUB_STEP_SUMMARY"

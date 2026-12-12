@@ -535,7 +535,10 @@ function casar(itens) {
     const mesmos = L.filter(x => !usados.has(x.id) && x.tipo === it.tipo && Math.abs(x.valor - it.valor) < 0.01);
     let m = mesmos.find(x => x.status === "realizado" && x.data === it.data && x.conc && (!x.pessoa || mesmoFavorecido(it.nome, x.pessoa)));
     let acao = "ja";
-    if (!m) { m = mesmos.find(x => x.status === "realizado" && !x.conc && Math.abs(new Date(x.data) - new Date(it.data)) <= 3 * 864e5); acao = "conc"; }
+    // Lançado ou marcado como pago à mão, ainda não conferido: perto da data, do dia em que foi marcado como pago ou,
+    // se for conta fixa, do vencimento (o Pix pode sair dias antes)
+    const dias = (p, q) => Math.abs(new Date(p) - new Date(q)) / 864e5;
+    if (!m) { m = mesmos.find(x => x.status === "realizado" && !x.conc && (dias(x.data, it.data) <= 3 || (x.pagoEm && dias(x.pagoEm, it.data) <= 3) || (x.origem === "recorrente" && x.mes === it.data.slice(0, 7) && dias(x.data, it.data) <= 20))); acao = "conc"; }
     if (!m) { m = mesmos.find(x => x.status === "previsto" && Math.abs(new Date(x.data) - new Date(it.data)) <= 10 * 864e5); acao = "prev"; }
     if (m) usados.add(m.id);
     const c = classificar(it, CAD);

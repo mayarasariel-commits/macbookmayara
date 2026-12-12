@@ -1,0 +1,19 @@
+{
+ "descricao": "Clínica Social: duas pacientes deviam outubro e pagaram duas vezes no período de novembro. O primeiro pagamento de cada uma passa para competência outubro. Valores e saldo não mudam.",
+ "ajustar": [
+  {
+   "id": "co-2026-11-21-01",
+   "h": "6bc008a9c5d81030",
+   "set": {
+    "comp": "2026-10"
+   }
+  },
+  {
+   "id": "mmxf7umtaqxdu",
+   "h": "090366487a99a361",
+   "set": {
+    "comp": "2026-10"
+   }
+  }
+ ]
+}

@@ -141,8 +141,11 @@ async function salvarImp(imp) {
   const r = { n: 0, clin: 0, criados: 0, pend: 0, naoid: 0, comps: new Set() }; let cadMudou = false;
   // Confere de novo, na hora de salvar, o que já está gravado: a leitura do extrato pode ter ficado velha
   const existentes = L.filter(x => x.status === "realizado"), usados = new Set(), ordem = {};
+  const dd = (p, q) => Math.abs(new Date(p) - new Date(q)) / 864e5;
   const jaGravado = i => existentes.find(x => !usados.has(x.id) && x.tipo === i.tipo && x.data === i.data && Math.abs(x.valor - i.valor) < 0.005 &&
-    (!x.pessoa || mesmoFavorecido(i.nome, x.pessoa)));
+    (!x.pessoa || mesmoFavorecido(i.nome, x.pessoa)))
+    || existentes.find(x => !usados.has(x.id) && x.tipo === i.tipo && Math.abs(x.valor - i.valor) < 0.005 && !x.pessoa &&
+      ["recorrente", "manual", "repasse"].includes(x.origem) && x.mes === i.data.slice(0, 7) && (dd(x.data, i.data) <= 20 || (x.pagoEm && dd(x.pagoEm, i.data) <= 3)));
   for (const i of imp.itens) if (i.match) usados.add(i.match.id);
   for (const i of imp.itens) {
     if (i.acao === "ja") continue;

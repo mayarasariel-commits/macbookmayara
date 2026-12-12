@@ -533,11 +533,14 @@ function casar(itens) {
   const usados = new Set(); const out = [];
   for (const it of itens) {
     const mesmos = L.filter(x => !usados.has(x.id) && x.tipo === it.tipo && Math.abs(x.valor - it.valor) < 0.01);
-    let m = mesmos.find(x => x.status === "realizado" && x.data === it.data && x.conc && (!x.pessoa || mesmoFavorecido(it.nome, x.pessoa)));
+    const dias = (p, q) => Math.abs(new Date(p) - new Date(q)) / 864e5;
+    let m = mesmos.find(x => x.status === "realizado" && x.data === it.data && x.conc && (!x.pessoa || mesmoFavorecido(it.nome, x.pessoa)))
+      // conta fixa já conciliada fica com a data do vencimento: vale o mesmo mês, até 20 dias, ou o dia em que foi paga
+      || mesmos.find(x => x.status === "realizado" && x.conc && !x.pessoa && ["recorrente", "manual", "repasse"].includes(x.origem) &&
+        x.mes === it.data.slice(0, 7) && (dias(x.data, it.data) <= 20 || (x.pagoEm && dias(x.pagoEm, it.data) <= 3)));
     let acao = "ja";
     // Lançado ou marcado como pago à mão, ainda não conferido: perto da data, do dia em que foi marcado como pago ou,
     // se for conta fixa, do vencimento (o Pix pode sair dias antes)
-    const dias = (p, q) => Math.abs(new Date(p) - new Date(q)) / 864e5;
     if (!m) { m = mesmos.find(x => x.status === "realizado" && !x.conc && (dias(x.data, it.data) <= 3 || (x.pagoEm && dias(x.pagoEm, it.data) <= 3) || (x.origem === "recorrente" && x.mes === it.data.slice(0, 7) && dias(x.data, it.data) <= 20))); acao = "conc"; }
     if (!m) { m = mesmos.find(x => x.status === "previsto" && Math.abs(new Date(x.data) - new Date(it.data)) <= 10 * 864e5); acao = "prev"; }
     if (m) usados.add(m.id);

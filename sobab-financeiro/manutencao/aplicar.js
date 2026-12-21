@@ -6,8 +6,12 @@
 // identificado pelo id e conferido por uma impressão digital (sha256 de "data|tipo|valor", 16 caracteres).
 // Só é apagado ou alterado o lançamento cuja impressão digital confere; com "manter", só se o lançamento que fica ainda existir.
 // O log mostra só ids e contagens.
+//
+// Lançamentos novos com nome e valor (op "criar") vão no campo "cifrado", gerado por manutencao/cifrar.js:
+// criptografados com a chave pública da conta de serviço, só a gravação automática consegue abrir.
 const fs = require("fs");
 const crypto = require("crypto");
+const { mesmoFavorecido } = require("../site/js/regras.js");
 
 const PROJ = process.env.FIREBASE_PROJECT || "financeiro-sobab-5b4f6";
 const EMU = process.env.FIRESTORE_EMULATOR_HOST;
@@ -39,10 +43,25 @@ function valor(v) {
   if (t === "arrayValue") return (x.values || []).map(valor);
   return x;
 }
+// Abre o campo "cifrado" com a chave privada da conta de serviço (no emulador, CHAVE_PRIVADA_TESTE)
+function abrir(c) {
+  const priv = EMU ? fs.readFileSync(process.env.CHAVE_PRIVADA_TESTE, "utf8")
+    : JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, "utf8")).private_key;
+  const B = s => Buffer.from(s, "base64");
+  for (const k of c.chaves) {
+    try {
+      const chave = crypto.privateDecrypt({ key: priv, oaepHash: "sha256" }, B(k));
+      const d = crypto.createDecipheriv("aes-256-gcm", chave, B(c.iv)); d.setAuthTag(B(c.tag));
+      return JSON.parse(Buffer.concat([d.update(B(c.dados)), d.final()]).toString("utf8"));
+    } catch (e) { /* outra chave da conta de serviço */ }
+  }
+  throw new Error("A chave da conta de serviço não abre este arquivo: gere de novo com manutencao/cifrar.js.");
+}
 const paraFs = v => typeof v === "number" ? { doubleValue: v } : typeof v === "boolean" ? { booleanValue: v } : { stringValue: String(v) };
 
 (async () => {
   const ops = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+  if (ops.cifrado) Object.assign(ops, abrir(ops.cifrado));
   const tk = await token();
   const H = { Authorization: "Bearer " + tk, "Content-Type": "application/json" };
   const ler = async id => {
@@ -76,11 +95,40 @@ const paraFs = v => typeof v === "number" ? { doubleValue: v } : typeof v === "b
       currentDocument: { exists: false } }); cont.restaurar = (cont.restaurar || 0) + 1;
     console.log(op.id, "será restaurado");
   }
+  // Lançamento novo (pagamento feito e ainda não conferido no extrato). Se o mesmo pagamento já entrou
+  // pelo extrato (mesma conta, mesmo valor, até 3 dias, mesmo favorecido), não duplica: só completa categoria e favorecido.
+  let todos = null; const pares = new Set();
+  for (const op of ops.criar || []) {
+    const x = op.campos;
+    if (await ler(op.id)) { cont.lanc = (cont.lanc || 0) + 1; console.log(op.id, "já existe, não criado"); continue; }
+    if (!todos) {
+      todos = []; let pg = "";
+      do {
+        const r = await (await fetch(`${BASE}${RAIZ}/lanc?pageSize=300${pg ? "&pageToken=" + pg : ""}`, { headers: H })).json();
+        for (const d of r.documents || []) todos.push({ id: d.name.split("/").pop(), ...Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, valor(v)])), _ut: d.updateTime });
+        pg = r.nextPageToken;
+      } while (pg);
+    }
+    const perto = todos.filter(y => !pares.has(y.id) && y.status === "realizado" && y.tipo === x.tipo && (y.conta || "cora") === (x.conta || "cora") &&
+      Math.abs(+y.valor - x.valor) < 0.005 && Math.abs(new Date(y.data) - new Date(x.data)) <= 3 * 864e5);
+    const par = perto.find(y => y.pessoa && mesmoFavorecido(y.pessoa, x.pessoa));
+    if (par) {
+      pares.add(par.id);
+      const set = {}; if (par.cat !== x.cat) set.cat = x.cat; if (!par.obs && x.obs) set.obs = x.obs;
+      if (Object.keys(set).length) escritas.push({ update: { name: `${RAIZ}/lanc/${par.id}`, fields: Object.fromEntries(Object.entries(set).map(([k, v]) => [k, paraFs(v)])) },
+        updateMask: { fieldPaths: Object.keys(set) }, currentDocument: { updateTime: par._ut } });
+      cont.lanc = (cont.lanc || 0) + 1; console.log(op.id, `já estava lançado (${par.id})${Object.keys(set).length ? ", categoria completada" : ""}`); continue;
+    }
+    if (perto.length) console.log(op.id, `atenção: há outro pagamento do mesmo valor perto dessa data (${perto.map(y => y.id).join(", ")})`);
+    escritas.push({ update: { name: `${RAIZ}/lanc/${op.id}`, fields: Object.fromEntries(Object.entries(x).map(([k, v]) => [k, paraFs(v)])) },
+      currentDocument: { exists: false } }); cont.criar = (cont.criar || 0) + 1;
+    console.log(op.id, "será criado");
+  }
   if (escritas.length) {
     const r = await fetch(`${BASE}${RAIZ}:commit`, { method: "POST", headers: H, body: JSON.stringify({ writes: escritas }) });
     if (!r.ok) throw new Error("gravação recusada: HTTP " + r.status + " " + (await r.text()).slice(0, 300));
   }
-  console.log(`Apagados: ${cont.apagar} · ajustados: ${cont.ajustar} · restaurados: ${cont.restaurar || 0} · já não existiam: ${cont.ja} · não conferiram: ${cont.difere}`);
+  console.log(`Apagados: ${cont.apagar} · ajustados: ${cont.ajustar} · restaurados: ${cont.restaurar || 0} · criados: ${cont.criar || 0} · já lançados antes: ${cont.lanc || 0} · já não existiam: ${cont.ja} · não conferiram: ${cont.difere}`);
 
   // Exportação para diagnóstico: os lançamentos do período saem criptografados (AES-256-GCM, chave
   // protegida com a chave pública de manutencao/chave_publica.pem). Só quem tem a chave privada lê.

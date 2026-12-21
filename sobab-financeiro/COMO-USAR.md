@@ -73,3 +73,5 @@ O projeto padrão já está em `.firebaserc`. Os testes estão descritos no [REA
 ### Correções de dados
 
 Correções em lote no banco (por exemplo, excluir lançamentos repetidos) entram como um arquivo em `sobab-financeiro/manutencao/`. Quando o arquivo chega ao `main`, o workflow `financeiro-sobab-manutencao.yml` aplica a correção com a mesma chave da publicação. O arquivo não leva valores nem nomes: cada lançamento é identificado pelo id e conferido por uma impressão digital da data, do tipo e do valor. Lançamento que não confere fica como está.
+
+Lançamentos novos com nome e valor (por exemplo, pagamentos feitos que ainda não vieram no extrato) vão criptografados: `node manutencao/cifrar.js plano.json manutencao/<arquivo>.json` gera o arquivo com as operações protegidas pela chave pública da conta de serviço, e só a gravação automática consegue abrir. O plano com os nomes fica fora do repositório. Se o pagamento já tiver entrado pelo extrato (mesma conta, mesmo valor, até 3 dias, mesmo favorecido), ele não é duplicado: só a categoria é completada.
